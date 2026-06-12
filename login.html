@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Premium Student Login | NPTEL Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f0d060;
+            --gold-dim: rgba(212,175,55,0.15);
+            --indigo: #6366f1;
+            --indigo-glow: rgba(99,102,241,0.4);
+            --bg: #020617;
+            --surface: #0f172a;
+            --surface2: #1e293b;
+            --text: #f1f5f9;
+            --muted: #64748b;
+            --border: rgba(255,255,255,0.07);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+        }
+
+        /* ── Animated deep space background ── */
+        .bg-scene {
+            position: fixed; inset: 0; z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 20%, rgba(99,102,241,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 80%, rgba(212,175,55,0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 100% 100% at 50% 50%, #020617 0%, #0a0e1f 100%);
+        }
+
+        /* Grid lines */
+        .bg-grid {
+            position: fixed; inset: 0; z-index: 0;
+            background-image:
+                linear-gradient(rgba(99,102,241,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99,102,241,0.06) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: fixed; border-radius: 50%;
+            filter: blur(80px); pointer-events: none; z-index: 0;
+            animation: orbFloat linear infinite;
+        }
+        .orb-1 { width: 500px; height: 500px; top: -150px; left: -100px; background: rgba(99,102,241,0.12); animation-duration: 20s; }
+        .orb-2 { width: 400px; height: 400px; bottom: -100px; right: -80px; background: rgba(212,175,55,0.08); animation-duration: 25s; animation-direction: reverse; }
+        .orb-3 { width: 300px; height: 300px; top: 40%; left: 60%; background: rgba(99,102,241,0.07); animation-duration: 18s; }
+
+        @keyframes orbFloat {
+            0%   { transform: translate(0, 0) scale(1); }
+            33%  { transform: translate(30px, -40px) scale(1.05); }
+            66%  { transform: translate(-20px, 20px) scale(0.95); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        /* Floating particles */
+        .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .particle {
+            position: absolute; width: 2px; height: 2px;
+            background: var(--gold); border-radius: 50%;
+            animation: particleDrift linear infinite;
+            opacity: 0;
+        }
+        @keyframes particleDrift {
+            0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10%  { opacity: 0.6; }
+            90%  { opacity: 0.3; }
+            100% { transform: translateY(-100px) translateX(40px); opacity: 0; }
+        }
+
+        /* ── 3D Stage ── */
+        .stage {
+            position: relative; z-index: 10;
+            display: flex; align-items: center; gap: 0;
+            transform-style: preserve-3d;
+            animation: stageReveal 1s cubic-bezier(0.16,1,0.3,1) both;
+        }
+        @keyframes stageReveal {
+            from { opacity: 0; transform: translateY(40px) rotateX(8deg); }
+            to   { opacity: 1; transform: translateY(0) rotateX(0deg); }
+        }
+
+        /* ── Hero panel (left) ── */
+        .hero-panel {
+            width: 380px; height: 580px;
+            background:
+                linear-gradient(145deg, rgba(99,102,241,0.25) 0%, rgba(15,23,42,0.9) 50%, rgba(212,175,55,0.12) 100%),
+                url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=800') center/cover;
+            border-radius: 28px 0 0 28px;
+            padding: 50px 40px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; overflow: hidden;
+            border: 1px solid var(--border);
+            border-right: none;
+            transform: translateZ(30px) rotateY(3deg);
+            transform-origin: right center;
+            box-shadow: -30px 0 80px rgba(0,0,0,0.6);
+        }
+
+        .hero-panel::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(145deg, rgba(99,102,241,0.3) 0%, rgba(2,6,23,0.7) 60%, rgba(212,175,55,0.2) 100%);
+        }
+
+        /* Sheen sweep */
+        .hero-panel::after {
+            content: '';
+            position: absolute; top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.07) 50%, transparent 60%);
+            animation: sheenSweep 4s ease-in-out infinite;
+        }
+        @keyframes sheenSweep {
+            0%, 100% { left: -100%; }
+            50%      { left: 150%;  }
+        }
+
+        .hero-content { position: relative; z-index: 2; }
+
+        .logo-mark {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 50px;
+        }
+        .logo-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: linear-gradient(135deg, var(--indigo), #8b5cf6);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 24px var(--indigo-glow);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 8px 24px var(--indigo-glow); }
+            50%       { box-shadow: 0 8px 40px rgba(99,102,241,0.7); }
+        }
+        .logo-text { font-family: 'Cinzel', serif; font-size: 0.85rem; color: rgba(255,255,255,0.9); letter-spacing: 3px; }
+
+        .hero-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.4rem; font-weight: 900;
+            color: #fff; line-height: 1.15;
+            margin-bottom: 20px;
+        }
+        .hero-title span { color: var(--gold); }
+
+        .hero-desc { color: rgba(255,255,255,0.55); font-size: 0.88rem; line-height: 1.7; }
+
+        .hero-footer { position: relative; z-index: 2; }
+        .stat-row { display: flex; gap: 30px; }
+        .stat { }
+        .stat-num { font-family: 'Cinzel', serif; font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+        .stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.4); letter-spacing: 1px; margin-top: 2px; }
+
+        /* ── Form panel (right) ── */
+        .form-panel {
+            width: 420px; height: 580px;
+            background: rgba(15,23,42,0.97);
+            border-radius: 0 28px 28px 0;
+            padding: 50px 45px;
+            display: flex; flex-direction: column; justify-content: center;
+            border: 1px solid var(--border);
+            border-left: 1px solid rgba(212,175,55,0.2);
+            position: relative; overflow: hidden;
+            box-shadow: 30px 0 80px rgba(0,0,0,0.5), 0 40px 80px rgba(0,0,0,0.4);
+            transform: translateZ(0px);
+        }
+
+        /* Gold top accent line */
+        .form-panel::before {
+            content: '';
+            position: absolute; top: 0; left: 10%; right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        /* Inner glow */
+        .form-panel::after {
+            content: '';
+            position: absolute; top: -60%; left: -10%;
+            width: 120%; height: 80%;
+            background: radial-gradient(ellipse, rgba(99,102,241,0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .form-header { margin-bottom: 36px; }
+        .form-eyebrow {
+            font-size: 0.65rem; font-weight: 600; letter-spacing: 3px;
+            color: var(--gold); text-transform: uppercase; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .form-eyebrow::before {
+            content: ''; display: block;
+            width: 20px; height: 1px; background: var(--gold);
+        }
+        .form-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.9rem; font-weight: 700;
+            color: var(--text); letter-spacing: 1px;
+        }
+        .form-sub { color: var(--muted); font-size: 0.83rem; margin-top: 8px; }
+
+        /* Input fields */
+        .field { margin-bottom: 20px; position: relative; }
+
+        .field-label {
+            font-size: 0.7rem; font-weight: 600; letter-spacing: 1.5px;
+            color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+            display: block;
+        }
+
+        .field-wrap { position: relative; }
+
+        .field-icon {
+            position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+            color: var(--muted); font-size: 0.85rem; transition: color 0.3s; z-index: 2;
+            pointer-events: none;
+        }
+
+        .field input {
+            width: 100%; padding: 14px 16px 14px 46px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            color: var(--text); font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem; outline: none;
+            transition: all 0.3s;
+        }
+        .field input::placeholder { color: var(--muted); }
+        .field input:focus {
+            background: rgba(99,102,241,0.08);
+            border-color: var(--indigo);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15), 0 0 20px rgba(99,102,241,0.1);
+        }
+        .field input:focus + .field-icon,
+        .field-wrap:focus-within .field-icon { color: var(--indigo); }
+
+        /* 3D Submit button */
+        .btn-submit {
+            width: 100%; padding: 16px;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            border: none; border-radius: 14px;
+            color: #fff; font-family: 'Cinzel', serif;
+            font-size: 0.85rem; font-weight: 600;
+            letter-spacing: 2px; cursor: pointer;
+            position: relative; overflow: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 8px 24px rgba(99,102,241,0.4), 0 2px 0 rgba(255,255,255,0.1) inset;
+            transform: translateY(0);
+            margin-top: 8px;
+        }
+        .btn-submit::before {
+            content: '';
+            position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+            transition: left 0.5s;
+        }
+        .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(99,102,241,0.5); }
+        .btn-submit:hover::before { left: 100%; }
+        .btn-submit:active { transform: translateY(0); }
+
+        /* Gold divider */
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 22px 0; color: var(--muted); font-size: 0.72rem; letter-spacing: 1px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+        }
+
+        .footer-links {
+            text-align: center; font-size: 0.8rem; color: var(--muted);
+            line-height: 2;
+        }
+        .footer-links a { color: var(--gold); font-weight: 600; text-decoration: none; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--gold-light); }
+        .footer-links .home-link { color: rgba(255,255,255,0.3); font-size: 0.75rem; }
+        .footer-links .home-link:hover { color: rgba(255,255,255,0.6); }
+
+        /* Corner decoration */
+        .corner-deco {
+            position: absolute; width: 120px; height: 120px;
+            border: 1px solid rgba(212,175,55,0.12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .corner-deco-1 { top: -40px; right: -40px; }
+        .corner-deco-2 { bottom: -60px; left: -60px; width: 160px; height: 160px; border-color: rgba(99,102,241,0.08); }
+
+        /* Error shake */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%       { transform: translateX(-8px); }
+            40%       { transform: translateX(8px); }
+            60%       { transform: translateX(-5px); }
+            80%       { transform: translateX(5px); }
+        }
+        .shake { animation: shake 0.4s ease; }
+
+        /* Loading spinner inside button */
+        .spinner {
+            display: inline-block; width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff; border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle; margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Background layers -->
+    <div class="bg-scene"></div>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- AI Voice Button -->
+    <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="AI Voice Assistant">
+        <i class="fas fa-microphone" id="voiceIcon"></i>
+    </button>
+    <div class="voice-toast" id="voiceToast"></div>
+
+    <!-- Main 3D stage -->
+    <div class="stage" id="stage">
+
+        <!-- Left hero panel -->
+        <div class="hero-panel" id="heroPanel">
+            <div class="hero-content">
+                <div class="logo-mark">
+                    <div class="logo-icon">
+                        <i class="fas fa-graduation-cap" style="color:#fff; font-size:1rem;"></i>
+                    </div>
+                    <span class="logo-text">NPTEL ELITE</span>
+                </div>
+                <h1 class="hero-title">Master<br>Your <span>Future</span></h1>
+                <p class="hero-desc">Access your personalized learning journey and unlock elite certifications from India's top educators.</p>
+            </div>
+            <div class="hero-footer">
+                <div class="stat-row">
+                    <div class="stat">
+                        <div class="stat-num">12K+</div>
+                        <div class="stat-label">SCHOLARS</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-num">98%</div>
+                        <div class="stat-label">PASS RATE</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-num">50+</div>
+                        <div class="stat-label">COURSES</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right form panel -->
+        <div class="form-panel" id="formPanel">
+            <div class="corner-deco corner-deco-1"></div>
+            <div class="corner-deco corner-deco-2"></div>
+
+            <div class="form-header">
+                <div class="form-eyebrow">Secure Portal</div>
+                <h2 class="form-title">Welcome Back</h2>
+                <p class="form-sub">Sign in to continue your learning journey.</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" id="loginForm">
+                <div class="field">
+                    <label class="field-label">Email Address</label>
+                    <div class="field-wrap">
+                        <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
+                        <i class="fas fa-envelope field-icon"></i>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Password</label>
+                    <div class="field-wrap">
+                        <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+                        <i class="fas fa-lock field-icon"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="loginBtn">
+                    SIGN IN
+                </button>
+            </form>
+
+            <div class="divider">OR</div>
+
+            <div class="footer-links">
+                New learner? <a href="signup.html">Create an account</a><br>
+                <a href="forgot_password.html" style="color:var(--gold);font-weight:600;">Forgot Password?</a><br>
+                <a href="index.html" class="home-link"><i class="fas fa-home"></i> Return to Homepage</a>
+            </div>
+        </div>
+
+    </div>
+
+    <style>
+        /* ── AI Voice Button ── */
+        .voice-btn {
+            position: fixed; bottom: 28px; right: 28px; z-index: 100;
+            width: 54px; height: 54px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--indigo), #8b5cf6);
+            border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 24px rgba(99,102,241,0.45);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .voice-btn:hover { transform: scale(1.1); box-shadow: 0 6px 32px rgba(99,102,241,0.6); }
+        .voice-btn i { color: #fff; font-size: 1.1rem; }
+
+        /* Pulse ring while speaking */
+        .voice-btn.speaking::before {
+            content: '';
+            position: absolute; inset: -6px; border-radius: 50%;
+            border: 2px solid rgba(99,102,241,0.5);
+            animation: voiceRing 1s ease-out infinite;
+        }
+        .voice-btn.speaking::after {
+            content: '';
+            position: absolute; inset: -14px; border-radius: 50%;
+            border: 2px solid rgba(99,102,241,0.25);
+            animation: voiceRing 1s ease-out infinite 0.3s;
+        }
+        @keyframes voiceRing {
+            from { transform: scale(1); opacity: 1; }
+            to   { transform: scale(1.4); opacity: 0; }
+        }
+
+        /* Voice toast */
+        .voice-toast {
+            position: fixed; bottom: 96px; right: 28px; z-index: 100;
+            background: rgba(15,23,42,0.95);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 14px; padding: 10px 16px;
+            font-size: 0.78rem; color: #c7d2fe;
+            max-width: 220px; line-height: 1.5;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            opacity: 0; transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+        }
+        .voice-toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+
+    <script>
+        /* ── Particles ── */
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (8 + Math.random() * 16) + 's';
+            p.style.animationDelay = (Math.random() * 15) + 's';
+            p.style.width = p.style.height = (Math.random() > 0.7 ? 3 : 2) + 'px';
+            p.style.opacity = 0;
+            container.appendChild(p);
+        }
+
+        /* ── 3D mouse tilt ── */
+        const stage = document.getElementById('stage');
+        document.addEventListener('mousemove', e => {
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            const dx = (e.clientX - cx) / cx;
+            const dy = (e.clientY - cy) / cy;
+            stage.style.transform = `rotateY(${dx * 5}deg) rotateX(${-dy * 4}deg)`;
+        });
+        document.addEventListener('mouseleave', () => {
+            stage.style.transform = 'rotateY(0deg) rotateX(0deg)';
+            stage.style.transition = 'transform 0.8s ease';
+        });
+        document.addEventListener('mouseenter', () => {
+            stage.style.transition = 'transform 0.1s ease';
+        });
+
+        /* ══ AI Voice System ══ */
+        let voiceEnabled = true;
+        let currentUtterance = null;
+        const voiceBtn  = document.getElementById('voiceBtn');
+        const voiceIcon = document.getElementById('voiceIcon');
+        const voiceToast = document.getElementById('voiceToast');
+
+        function nptelSpeak(text, onEnd) {
+            if (!voiceEnabled) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.rate   = 0.95;
+            utter.pitch  = 1.05;
+            utter.volume = 1;
+
+            /* Prefer a natural voice */
+            const voices = window.speechSynthesis.getVoices();
+            const preferred = voices.find(v =>
+                /Google UK English Female|Samantha|Karen|Moira|Serena/i.test(v.name)
+            ) || voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB') || voices[0];
+            if (preferred) utter.voice = preferred;
+
+            utter.onstart = () => {
+                voiceBtn.classList.add('speaking');
+                voiceIcon.className = 'fas fa-volume-up';
+                showVoiceToast(text);
+            };
+            utter.onend = () => {
+                voiceBtn.classList.remove('speaking');
+                voiceIcon.className = voiceEnabled ? 'fas fa-microphone' : 'fas fa-microphone-slash';
+                hideVoiceToast();
+                if (onEnd) onEnd();
+            };
+            utter.onerror = () => {
+                voiceBtn.classList.remove('speaking');
+                voiceIcon.className = 'fas fa-microphone';
+            };
+
+            currentUtterance = utter;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function showVoiceToast(text) {
+            voiceToast.textContent = text.length > 80 ? text.substring(0, 80) + '…' : text;
+            voiceToast.classList.add('show');
+        }
+        function hideVoiceToast() {
+            voiceToast.classList.remove('show');
+        }
+
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            window.speechSynthesis.cancel();
+            voiceBtn.classList.remove('speaking');
+            hideVoiceToast();
+            if (voiceEnabled) {
+                voiceIcon.className = 'fas fa-microphone';
+                voiceBtn.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+                nptelSpeak('Voice assistant enabled. Welcome back to NPTEL Elite.');
+            } else {
+                voiceIcon.className = 'fas fa-microphone-slash';
+                voiceBtn.style.background = 'linear-gradient(135deg, #374151, #4b5563)';
+            }
+        }
+
+        /* Speak greeting once voices are ready */
+        function speakGreeting() {
+            nptelSpeak('Welcome back to NPTEL Elite. Please sign in to continue your learning journey.');
+        }
+        if (window.speechSynthesis.getVoices().length > 0) {
+            setTimeout(speakGreeting, 800);
+        } else {
+            window.speechSynthesis.onvoiceschanged = () => {
+                setTimeout(speakGreeting, 800);
+            };
+        }
+
+        /* ── Login handler ── */
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email    = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn      = document.getElementById('loginBtn');
+            const form     = document.getElementById('loginForm');
+
+            btn.innerHTML  = '<span class="spinner"></span>AUTHENTICATING...';
+            btn.disabled   = true;
+            nptelSpeak('Verifying your credentials. Please wait.');
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    localStorage.setItem('student_id', data.student_id);
+                    localStorage.setItem('name', data.name);
+                    localStorage.setItem('role', data.role);
+                    btn.innerHTML = '<i class="fas fa-check"></i> &nbsp;ACCESS GRANTED';
+                    btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+
+                    const name = data.name ? data.name.split(' ')[0] : 'Scholar';
+                    nptelSpeak(`Access granted. Welcome back, ${name}! Taking you to your dashboard now.`, () => {
+                        const redirectTo = localStorage.getItem('redirect_after_login') || 'index.html';
+                        localStorage.removeItem('redirect_after_login');
+                        window.location.href = redirectTo;
+                    });
+                } else {
+                    form.classList.add('shake');
+                    setTimeout(() => form.classList.remove('shake'), 400);
+                    nptelSpeak('Authentication failed. Please check your credentials and try again.');
+                    alert(data.message || 'Invalid credentials. Please try again.');
+                    btn.innerHTML = 'SIGN IN';
+                    btn.disabled  = false;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                form.classList.add('shake');
+                setTimeout(() => form.classList.remove('shake'), 400);
+                nptelSpeak('Unable to connect to the server. Please ensure the application is running.');
+                alert('Cannot connect to server. Is app.py running?');
+                btn.innerHTML = 'SIGN IN';
+                btn.disabled  = false;
+            }
+        }
+    </script>
+<script src="login_2fa.js"></script>
+</body>
+</html>

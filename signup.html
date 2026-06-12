@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Account | NPTEL Elite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold:        #c9a84c;
+            --gold-bright: #e8c96d;
+            --gold-dim:    rgba(201,168,76,0.12);
+            --crimson:     #7c3aed;
+            --bg:          #03060f;
+            --card:        rgba(8,14,30,0.96);
+            --text:        #eef2ff;
+            --muted:       #5a6a8a;
+            --border:      rgba(255,255,255,0.06);
+            --success:     #10b981;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        /* ══ Canvas starfield ══ */
+        canvas#stars {
+            position: fixed; inset: 0; z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ══ Atmospheric blobs ══ */
+        .blob {
+            position: fixed; border-radius: 50%;
+            filter: blur(110px); pointer-events: none; z-index: 1;
+        }
+        .blob-1 { width:600px; height:600px; top:-200px; left:-150px;  background:rgba(124,58,237,0.14); animation:blobMove 18s ease-in-out infinite; }
+        .blob-2 { width:500px; height:500px; bottom:-180px; right:-120px; background:rgba(201,168,76,0.10); animation:blobMove 24s ease-in-out infinite reverse; }
+        .blob-3 { width:350px; height:350px; top:40%; left:45%; background:rgba(124,58,237,0.07); animation:blobMove 14s ease-in-out 3s infinite; }
+        @keyframes blobMove {
+            0%,100% { transform:translate(0,0) scale(1); }
+            33%     { transform:translate(40px,-50px) scale(1.08); }
+            66%     { transform:translate(-30px,30px) scale(0.93); }
+        }
+
+        /* ══ Floating particles ══ */
+        .particles { position:fixed; inset:0; z-index:1; pointer-events:none; }
+        .p { position:absolute; border-radius:50%; opacity:0; animation:pdrift linear infinite; }
+        @keyframes pdrift {
+            0%   { transform:translateY(105vh) translateX(0); opacity:0; }
+            8%   { opacity:0.7; }
+            92%  { opacity:0.3; }
+            100% { transform:translateY(-60px) translateX(50px); opacity:0; }
+        }
+
+        /* ══ 3D Scene wrapper ══ */
+        .scene {
+            position: relative; z-index: 10;
+            perspective: 1000px;
+        }
+
+        /* ══ 3D Orbiting rings around the card ══ */
+        .rings-wrap {
+            position: absolute;
+            inset: -60px;
+            pointer-events: none;
+            transform-style: preserve-3d;
+        }
+        .ring3d {
+            position: absolute; inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(201,168,76,0.18);
+            transform-style: preserve-3d;
+            animation: ring3dSpin linear infinite;
+        }
+        .ring3d::before {
+            content:''; position:absolute;
+            width:8px; height:8px; border-radius:50%;
+            background:var(--gold-bright);
+            box-shadow: 0 0 16px 4px var(--gold);
+            top:-4px; left:50%;
+            transform:translateX(-50%);
+        }
+        .ring3d-1 { animation-duration:12s; transform:rotateX(72deg) rotateY(10deg); border-color:rgba(201,168,76,0.2); }
+        .ring3d-2 { animation-duration:18s; transform:rotateX(60deg) rotateY(-25deg) rotateZ(45deg); border-color:rgba(124,58,237,0.18); animation-direction:reverse; }
+        .ring3d-2::before { background:#a78bfa; box-shadow:0 0 16px 4px #7c3aed; }
+        .ring3d-3 { animation-duration:22s; transform:rotateX(20deg) rotateY(70deg); border-color:rgba(201,168,76,0.10); }
+        @keyframes ring3dSpin { to { transform: rotateX(72deg) rotateY(10deg) rotateZ(360deg); } }
+        .ring3d-2 { animation-name: ring3dSpin2; }
+        @keyframes ring3dSpin2 { to { transform: rotateX(60deg) rotateY(-25deg) rotateZ(-360deg); } }
+        .ring3d-3 { animation-name: ring3dSpin3; }
+        @keyframes ring3dSpin3 { to { transform: rotateX(20deg) rotateY(70deg) rotateZ(360deg); } }
+
+        /* ══ Main card ══ */
+        .card {
+            display: flex; align-items: stretch;
+            width: 860px;
+            border-radius: 32px;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.08s linear;
+            box-shadow:
+                0 0 0 1px rgba(201,168,76,0.12),
+                0 40px 80px rgba(0,0,0,0.8),
+                0 0 120px rgba(124,58,237,0.08);
+            animation: cardEntry 1s cubic-bezier(0.16,1,0.3,1) both;
+        }
+        @keyframes cardEntry {
+            from { opacity:0; transform:translateY(60px) rotateX(12deg) scale(0.95); }
+            to   { opacity:1; transform:translateY(0) rotateX(0) scale(1); }
+        }
+
+        /* ══ Form side ══ */
+        .form-side {
+            flex: 1;
+            background: var(--card);
+            padding: 52px 50px;
+            display: flex; flex-direction: column; justify-content: center;
+            position: relative; overflow: hidden;
+            border-right: 1px solid rgba(201,168,76,0.1);
+        }
+
+        /* top gold line */
+        .form-side::before {
+            content:''; position:absolute; top:0; left:8%; right:8%; height:1px;
+            background: linear-gradient(90deg,transparent,var(--gold),transparent);
+        }
+        /* inner glow */
+        .form-side::after {
+            content:''; position:absolute; top:-80%; left:-20%;
+            width:140%; height:100%;
+            background: radial-gradient(ellipse, rgba(201,168,76,0.025) 0%, transparent 65%);
+            pointer-events:none;
+        }
+
+        /* Decorative corner rings */
+        .deco { position:absolute; border-radius:50%; pointer-events:none; }
+        .deco-a { width:160px; height:160px; bottom:-70px; right:-70px; border:1px solid rgba(201,168,76,0.07); }
+        .deco-b { width:90px;  height:90px;  bottom:-40px; right:-40px; border:1px solid rgba(201,168,76,0.12); }
+        .deco-c { width:50px;  height:50px;  top:-20px;    left:-20px;  border:1px solid rgba(124,58,237,0.1); }
+
+        /* ── Typography ── */
+        .tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 0.6rem; font-weight: 600; letter-spacing: 3.5px;
+            color: var(--gold); text-transform: uppercase; margin-bottom: 14px;
+        }
+        .tag-line { width:24px; height:1px; background:var(--gold); }
+        .tag-dot  { width:4px; height:4px; border-radius:50%; background:var(--gold); }
+
+        .form-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.6rem; font-weight: 700; line-height: 1.1;
+            color: var(--text); letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .form-title em { font-style: italic; color: var(--gold-bright); }
+        .form-sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 32px; font-weight: 400; }
+
+        /* ── Fields ── */
+        .field { margin-bottom: 15px; }
+        .field-label {
+            font-size: 0.64rem; font-weight: 600; letter-spacing: 2px;
+            color: var(--muted); text-transform: uppercase; display:block; margin-bottom: 7px;
+        }
+        .field-wrap { position: relative; }
+        .fi {
+            position: absolute; left:15px; top:50%; transform:translateY(-50%);
+            color:var(--muted); font-size:0.78rem; z-index:2;
+            pointer-events:none; transition: color 0.3s, transform 0.3s;
+        }
+        .field input {
+            width:100%; padding:13px 16px 13px 42px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            color: var(--text); font-family:'Outfit',sans-serif;
+            font-size:0.87rem; outline:none; transition:all 0.3s;
+        }
+        .field input::placeholder { color:rgba(90,106,138,0.6); }
+        .field input:focus {
+            background: rgba(201,168,76,0.04);
+            border-color: rgba(201,168,76,0.5);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.08), 0 4px 20px rgba(201,168,76,0.06);
+            transform: translateY(-1px);
+        }
+        .field-wrap:focus-within .fi {
+            color: var(--gold);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* ── Submit button ══ */
+        .btn-submit {
+            width:100%; padding:15px;
+            background: linear-gradient(135deg, var(--gold) 0%, #a87826 100%);
+            border:none; border-radius:14px;
+            color:#0a0c14; font-family:'Cormorant Garamond',serif;
+            font-size:1rem; font-weight:700; letter-spacing:3px;
+            cursor:pointer; position:relative; overflow:hidden;
+            transition:all 0.35s; margin-top:10px;
+            box-shadow: 0 8px 28px rgba(201,168,76,0.28), 0 1px 0 rgba(255,255,255,0.12) inset;
+        }
+        .btn-submit::before {
+            content:''; position:absolute; inset:0;
+            background: linear-gradient(105deg,transparent 40%,rgba(255,255,255,0.22) 50%,transparent 60%);
+            left:-100%; transition:left 0.5s ease;
+        }
+        .btn-submit:hover { transform:translateY(-3px); box-shadow:0 18px 50px rgba(201,168,76,0.4); }
+        .btn-submit:hover::before { left:100%; }
+        .btn-submit:active { transform:translateY(0); }
+        .btn-submit:disabled { opacity:0.65; cursor:not-allowed; transform:none; }
+
+        /* ── Footer ── */
+        .sep {
+            display:flex; align-items:center; gap:12px;
+            margin:20px 0 15px; color:var(--muted); font-size:0.68rem; letter-spacing:1.5px;
+        }
+        .sep::before,.sep::after { content:''; flex:1; height:1px; background:rgba(255,255,255,0.06); }
+        .footer-links { text-align:center; font-size:0.81rem; color:var(--muted); }
+        .footer-links a { color:var(--gold-bright); font-weight:600; text-decoration:none; transition:0.2s; }
+        .footer-links a:hover { color:#fff; }
+
+        /* ══ Hero side ══ */
+        .hero-side {
+            width: 300px; flex-shrink: 0;
+            background:
+                linear-gradient(150deg,rgba(201,168,76,0.28) 0%,rgba(3,6,15,0.82) 45%,rgba(124,58,237,0.25) 100%),
+                url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=800') center/cover;
+            padding: 46px 32px;
+            display:flex; flex-direction:column; justify-content:space-between;
+            position:relative; overflow:hidden;
+
+            /* Key 3D effect: hero panel floats toward viewer */
+            transform: translateZ(45px) rotateY(-4deg);
+            transform-origin: left center;
+            transform-style: preserve-3d;
+        }
+        .hero-side::before {
+            content:''; position:absolute; inset:0;
+            background:linear-gradient(150deg,rgba(201,168,76,0.28) 0%,rgba(3,6,15,0.75) 50%,rgba(124,58,237,0.28) 100%);
+        }
+        /* Vertical shimmer */
+        .hero-side::after {
+            content:''; position:absolute; top:0; left:-80%;
+            width:50%; height:100%;
+            background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,0.07) 50%,transparent 65%);
+            animation:shimmer 6s ease-in-out 1s infinite;
+        }
+        @keyframes shimmer { 0%,100%{left:-80%} 50%{left:160%} }
+
+        .hero-top,.hero-bot { position:relative; z-index:2; }
+
+        /* Logo */
+        .logo { display:flex; align-items:center; gap:11px; margin-bottom:42px; }
+        .logo-gem {
+            width:42px; height:42px; border-radius:10px;
+            background:linear-gradient(135deg,#c9a84c,#8a6010);
+            display:flex; align-items:center; justify-content:center;
+            box-shadow:0 8px 26px rgba(201,168,76,0.45);
+            animation:gemPulse 3s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+        @keyframes gemPulse {
+            0%,100% { box-shadow:0 8px 26px rgba(201,168,76,0.45); transform: rotateY(0deg); }
+            50%      { box-shadow:0 12px 40px rgba(201,168,76,0.7); transform: rotateY(15deg); }
+        }
+        .logo-name { font-family:'Cormorant Garamond',serif; font-size:0.85rem; color:rgba(255,255,255,0.9); letter-spacing:3px; font-weight:600; }
+
+        .hero-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:2.3rem; font-weight:700; color:#fff; line-height:1.15; margin-bottom:16px;
+        }
+        .hero-title span { color:var(--gold-bright); display:block; }
+        .hero-desc { color:rgba(255,255,255,0.42); font-size:0.8rem; line-height:1.8; }
+
+        /* Perks */
+        .perks { display:flex; flex-direction:column; gap:12px; }
+        .perk { display:flex; align-items:center; gap:11px; }
+        .perk-gem {
+            width:30px; height:30px; border-radius:8px; flex-shrink:0;
+            background:rgba(255,255,255,0.04);
+            border:1px solid rgba(201,168,76,0.2);
+            display:flex; align-items:center; justify-content:center;
+            font-size:0.7rem; color:var(--gold);
+            transition:0.3s;
+        }
+        .perk:hover .perk-gem { background:rgba(201,168,76,0.1); transform:scale(1.1); }
+        .perk span { font-size:0.75rem; color:rgba(255,255,255,0.45); line-height:1.45; }
+
+        /* ── Micro-animations ── */
+        @keyframes shake {
+            0%,100% { transform:translateX(0); }
+            20%     { transform:translateX(-9px); }
+            40%     { transform:translateX(9px); }
+            60%     { transform:translateX(-5px); }
+            80%     { transform:translateX(5px); }
+        }
+        .shake { animation:shake 0.42s ease; }
+
+        .spinner {
+            display:inline-block; width:13px; height:13px;
+            border:2px solid rgba(10,12,20,0.25); border-top-color:#0a0c14;
+            border-radius:50%; animation:spin 0.65s linear infinite;
+            vertical-align:middle; margin-right:7px;
+        }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        /* staggered field reveal */
+        .field { animation: fieldIn 0.6s cubic-bezier(0.16,1,0.3,1) both; }
+        .field:nth-child(1) { animation-delay: 0.15s; }
+        .field:nth-child(2) { animation-delay: 0.25s; }
+        .field:nth-child(3) { animation-delay: 0.35s; }
+        .field:nth-child(4) { animation-delay: 0.45s; }
+        @keyframes fieldIn {
+            from { opacity:0; transform:translateY(14px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="stars"></canvas>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="scene">
+        <!-- 3D orbiting rings -->
+        <div class="rings-wrap" id="ringsWrap">
+            <div class="ring3d ring3d-1"></div>
+            <div class="ring3d ring3d-2"></div>
+            <div class="ring3d ring3d-3"></div>
+        </div>
+
+        <!-- Card -->
+        <div class="card" id="card">
+
+            <!-- Form side -->
+            <div class="form-side">
+                <div class="deco deco-a"></div>
+                <div class="deco deco-b"></div>
+                <div class="deco deco-c"></div>
+
+                <div class="tag"><span class="tag-line"></span>New Scholar<span class="tag-dot"></span></div>
+                <h2 class="form-title">Join <em>NPTEL</em><br>Elite</h2>
+                <p class="form-sub">Start your journey toward academic excellence.</p>
+
+                <form onsubmit="handleSignup(event)" id="signupForm">
+                    <div class="field">
+                        <label class="field-label">Full Name</label>
+                        <div class="field-wrap">
+                            <input type="text" id="signup-name" placeholder="Your full name" required autocomplete="name">
+                            <i class="fas fa-user fi"></i>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Email Address</label>
+                        <div class="field-wrap">
+                            <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email">
+                            <i class="fas fa-envelope fi"></i>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Profile Image URL</label>
+                        <div class="field-wrap">
+                            <input type="text" id="signup-img" placeholder="https://example.com/photo.jpg">
+                            <i class="fas fa-link fi"></i>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Password</label>
+                        <div class="field-wrap">
+                            <input type="password" id="signup-password" placeholder="Create a strong password" required autocomplete="new-password">
+                            <i class="fas fa-lock fi"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="signupBtn">REGISTER ACCOUNT</button>
+                </form>
+
+                <div class="sep">ALREADY A MEMBER</div>
+                <div class="footer-links">
+                    <a href="login.html"><i class="fas fa-sign-in-alt"></i>&nbsp; Sign In Here</a>
+                </div>
+            </div>
+
+            <!-- Hero side -->
+            <div class="hero-side" id="heroSide">
+                <div class="hero-top">
+                    <div class="logo">
+                        <div class="logo-gem">
+                            <i class="fas fa-graduation-cap" style="color:#0a0c14;font-size:0.95rem;"></i>
+                        </div>
+                        <span class="logo-name">NPTEL ELITE</span>
+                    </div>
+                    <h1 class="hero-title">Begin Your<span>Scholar</span>Journey</h1>
+                    <p class="hero-desc">Join thousands of learners unlocking elite certifications and transforming their careers.</p>
+                </div>
+                <div class="hero-bot">
+                    <div class="perks">
+                        <div class="perk">
+                            <div class="perk-gem"><i class="fas fa-certificate"></i></div>
+                            <span>Verified digital certificates on completion</span>
+                        </div>
+                        <div class="perk">
+                            <div class="perk-gem"><i class="fas fa-play-circle"></i></div>
+                            <span>HD video lectures from top professors</span>
+                        </div>
+                        <div class="perk">
+                            <div class="perk-gem"><i class="fas fa-infinity"></i></div>
+                            <span>Lifetime access to enrolled courses</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+    /* ══ Canvas starfield ══ */
+    (function() {
+        const c = document.getElementById('stars');
+        const ctx = c.getContext('2d');
+        let stars = [];
+        function resize() { c.width = innerWidth; c.height = innerHeight; }
+        resize(); window.addEventListener('resize', resize);
+        for (let i = 0; i < 180; i++) {
+            stars.push({
+                x: Math.random(), y: Math.random(),
+                r: Math.random() * 1.2 + 0.2,
+                a: Math.random(), da: (Math.random() - 0.5) * 0.006,
+                color: Math.random() > 0.7 ? '#c9a84c' : '#ffffff'
+            });
+        }
+        function drawStars() {
+            ctx.clearRect(0, 0, c.width, c.height);
+            stars.forEach(s => {
+                s.a = Math.max(0.05, Math.min(0.85, s.a + s.da));
+                if (s.a <= 0.05 || s.a >= 0.85) s.da *= -1;
+                ctx.beginPath();
+                ctx.arc(s.x * c.width, s.y * c.height, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = s.color;
+                ctx.globalAlpha = s.a;
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(drawStars);
+        }
+        drawStars();
+    })();
+
+    /* ══ Floating particles ══ */
+    const pc = document.getElementById('particles');
+    for (let i = 0; i < 38; i++) {
+        const p = document.createElement('div');
+        p.className = 'p';
+        p.style.cssText = `
+            left:${Math.random()*100}%;
+            animation-duration:${9+Math.random()*18}s;
+            animation-delay:${Math.random()*18}s;
+            width:${Math.random()>0.7?3:2}px;
+            height:${Math.random()>0.7?3:2}px;
+            background:${Math.random()>0.5?'#c9a84c':'#7c3aed'};
+        `;
+        pc.appendChild(p);
+    }
+
+    /* ══ Multi-layer 3D parallax ══ */
+    const card      = document.getElementById('card');
+    const heroSide  = document.getElementById('heroSide');
+    const ringsWrap = document.getElementById('ringsWrap');
+    let mouseX = 0, mouseY = 0, curX = 0, curY = 0;
+    let raf;
+
+    document.addEventListener('mousemove', e => {
+        mouseX = (e.clientX / innerWidth  - 0.5) * 2;
+        mouseY = (e.clientY / innerHeight - 0.5) * 2;
+    });
+    document.addEventListener('mouseleave', () => { mouseX = 0; mouseY = 0; });
+
+    function animateParallax() {
+        /* Smooth lerp */
+        curX += (mouseX - curX) * 0.06;
+        curY += (mouseY - curY) * 0.06;
+
+        /* Card: gentle tilt */
+        card.style.transform = `rotateY(${curX * 7}deg) rotateX(${-curY * 5}deg)`;
+
+        /* Hero side: extra push in Z for depth effect */
+        heroSide.style.transform = `translateZ(${45 + curX * 10}px) rotateY(${-4 + curX * 2}deg)`;
+
+        /* Rings: counter-tilt slightly for floating feel */
+        ringsWrap.style.transform = `rotateY(${-curX * 4}deg) rotateX(${curY * 3}deg)`;
+
+        raf = requestAnimationFrame(animateParallax);
+    }
+    animateParallax();
+
+    /* ══ Original signup handler — logic fully preserved ══ */
+    async function handleSignup(e) {
+        e.preventDefault();
+        const btn  = document.getElementById('signupBtn');
+        const form = document.getElementById('signupForm');
+        const orig = 'REGISTER ACCOUNT';
+
+        btn.innerHTML = '<span class="spinner"></span>REGISTERING...';
+        btn.disabled  = true;
+
+        const payload = {
+            name:        document.getElementById('signup-name').value,
+            email:       document.getElementById('signup-email').value,
+            profile_img: document.getElementById('signup-img').value || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png',
+            password:    document.getElementById('signup-password').value
+        };
+
+        try {
+            const res = await fetch('http://127.0.0.1:5000/api/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                btn.innerHTML = '<i class="fas fa-check"></i>&nbsp; ACCOUNT CREATED!';
+                btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+                btn.style.color = '#fff';
+                /* Save to localStorage so dashboard picks them up */
+                localStorage.setItem('name', payload.name);
+                localStorage.setItem('profile_img', payload.profile_img);
+                /* AI Voice — registration success */
+                nptelSpeak(`Welcome to NPTEL Elite, ${payload.name}! Your scholar account has been successfully created. Please sign in to begin your learning journey.`);
+                setTimeout(() => window.location.href = 'login.html', 3200);
+            } else {
+                const data = await res.json();
+                form.classList.add('shake');
+                setTimeout(() => form.classList.remove('shake'), 420);
+                alert(data.message || 'Signup failed');
+                btn.innerHTML = orig;
+                btn.disabled  = false;
+            }
+        } catch (err) {
+            form.classList.add('shake');
+            setTimeout(() => form.classList.remove('shake'), 420);
+            alert('Server error. Ensure app.py is running.');
+            btn.innerHTML = orig;
+            btn.disabled  = false;
+        }
+    }
+    /* ══ AI Voice Engine ══ */
+    function nptelSpeak(text, rate = 0.92, pitch = 1.05) {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate  = rate;
+        utter.pitch = pitch;
+        utter.volume = 1;
+
+        /* Pick best available voice */
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v =>
+            v.name.includes('Google UK English Female') ||
+            v.name.includes('Microsoft Zira') ||
+            v.name.includes('Samantha') ||
+            v.name.includes('Karen') ||
+            (v.lang === 'en-US' && v.localService === false)
+        ) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+        if (preferred) utter.voice = preferred;
+
+        /* Show speaking indicator */
+        showVoiceIndicator(text);
+        utter.onend = hideVoiceIndicator;
+        window.speechSynthesis.speak(utter);
+    }
+
+    function showVoiceIndicator(text) {
+        let el = document.getElementById('nptel-voice-bar');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'nptel-voice-bar';
+            el.style.cssText = `
+                position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+                background:rgba(6,10,24,0.97); border:1px solid rgba(201,168,76,0.4);
+                border-radius:50px; padding:12px 24px;
+                display:flex; align-items:center; gap:14px;
+                z-index:9999; box-shadow:0 8px 40px rgba(0,0,0,0.6);
+                animation:voiceSlideUp 0.4s cubic-bezier(0.16,1,0.3,1);
+                max-width:90vw;
+            `;
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes voiceSlideUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+                @keyframes barBounce{0%,100%{height:6px}50%{height:18px}}
+                .vbar{width:4px;border-radius:4px;background:#c9a84c;animation:barBounce 0.6s ease-in-out infinite;}
+                .vbar:nth-child(2){animation-delay:.1s}
+                .vbar:nth-child(3){animation-delay:.2s}
+                .vbar:nth-child(4){animation-delay:.3s}
+                .vbar:nth-child(5){animation-delay:.4s}
+            `;
+            document.head.appendChild(style);
+            document.body.appendChild(el);
+        }
+        el.style.display = 'flex';
+        el.innerHTML = `
+            <div style="display:flex;align-items:center;gap:3px;height:20px">
+                <div class="vbar"></div><div class="vbar"></div><div class="vbar"></div>
+                <div class="vbar"></div><div class="vbar"></div>
+            </div>
+            <div style="font-family:'Outfit',sans-serif;font-size:0.78rem;color:#f0cc6a;font-weight:600;letter-spacing:0.5px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                🎙️ ${text.substring(0, 60)}${text.length > 60 ? '...' : ''}
+            </div>
+            <div onclick="window.speechSynthesis.cancel();hideVoiceIndicator();" style="cursor:pointer;color:#4e5f80;font-size:0.8rem;padding:2px 6px;border-radius:50%;border:1px solid rgba(255,255,255,0.1);">✕</div>
+        `;
+    }
+
+    function hideVoiceIndicator() {
+        const el  = document.getElementById('nptel-voice-bar');
+        if (el) { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.style.display = 'none', 400); }
+    }
+
+    /* Load voices on page ready */
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    </script>
+</body>
+</html>

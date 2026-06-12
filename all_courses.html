@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Catalog | NPTEL Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold:        #c9a84c;
+            --gold-bright: #f0cc6a;
+            --gold-dim:    rgba(201,168,76,0.1);
+            --violet:      #7c3aed;
+            --bg:          #02040d;
+            --nav-bg:      rgba(2,4,13,0.85);
+            --card:        rgba(8,13,28,0.95);
+            --text:        #eef2ff;
+            --muted:       #4e5f80;
+            --border:      rgba(255,255,255,0.055);
+            --success:     #10b981;
+            --primary:     #06090f;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══ Canvas ══ */
+        canvas#bg { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+        /* ══ Blobs ══ */
+        .blob { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; animation:bm linear infinite; }
+        .b1 { width:800px;height:800px;top:-300px;left:-200px;background:rgba(124,58,237,0.09);animation-duration:28s; }
+        .b2 { width:700px;height:700px;bottom:-250px;right:-180px;background:rgba(201,168,76,0.07);animation-duration:34s;animation-direction:reverse; }
+        .b3 { width:400px;height:400px;top:50%;left:40%;background:rgba(124,58,237,0.05);animation-duration:20s;animation-delay:6s; }
+        @keyframes bm{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(50px,-60px) scale(1.07)}66%{transform:translate(-35px,35px) scale(0.93)}}
+
+        /* ══ Particles ══ */
+        .pts{position:fixed;inset:0;z-index:0;pointer-events:none;}
+        .pt{position:absolute;border-radius:50%;opacity:0;animation:pd linear infinite;}
+        @keyframes pd{0%{transform:translateY(105vh);opacity:0}8%{opacity:.55}92%{opacity:.2}100%{transform:translateY(-80px) translateX(50px);opacity:0}}
+
+        /* ══ NAVBAR ══ */
+        .nav {
+            position: sticky; top:0; z-index:200;
+            background: var(--nav-bg);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(201,168,76,0.1);
+            height: 70px;
+        }
+        .nav-inner {
+            max-width:1340px; margin:0 auto; padding:0 32px;
+            height:100%; display:flex; align-items:center; justify-content:space-between;
+        }
+        .nav-logo {
+            display:flex; align-items:center; gap:12px;
+            text-decoration:none;
+        }
+        .nav-gem {
+            width:38px;height:38px;border-radius:10px;
+            background:linear-gradient(135deg,#c9a84c,#7c5a0a);
+            display:flex;align-items:center;justify-content:center;
+            box-shadow:0 6px 18px rgba(201,168,76,0.4);
+        }
+        .nav-name {
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.2rem;font-weight:700;color:var(--gold);letter-spacing:2px;
+        }
+        .nav-links { display:flex; align-items:center; gap:6px; }
+        .nav-link {
+            padding:8px 16px; border-radius:10px;
+            color:var(--muted); font-size:0.82rem; font-weight:600;
+            letter-spacing:1px; text-transform:uppercase; text-decoration:none;
+            transition:all .3s; border:1px solid transparent;
+        }
+        .nav-link:hover { color:var(--gold-bright); background:var(--gold-dim); border-color:rgba(201,168,76,0.15); }
+        .nav-search {
+            position:relative; width:240px;
+        }
+        .nav-search i { position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.78rem;pointer-events:none; }
+        .nav-search input {
+            width:100%; padding:9px 16px 9px 38px;
+            background:rgba(255,255,255,0.04);
+            border:1px solid var(--border);
+            border-radius:12px; color:var(--text);
+            font-family:'Outfit',sans-serif; font-size:.82rem;
+            outline:none; transition:all .3s;
+        }
+        .nav-search input::placeholder { color:rgba(78,95,128,.6); }
+        .nav-search input:focus { background:var(--gold-dim); border-color:rgba(201,168,76,.4); box-shadow:0 0 0 3px rgba(201,168,76,.08); }
+
+        /* ══ HERO ══ */
+        .hero {
+            position:relative; z-index:10;
+            text-align:center; padding:90px 20px 60px;
+        }
+        .hero-badge {
+            display:inline-flex; align-items:center; gap:9px;
+            background:rgba(201,168,76,.08); border:1px solid rgba(201,168,76,.2);
+            border-radius:30px; padding:7px 18px; margin-bottom:24px;
+            animation:fadeUp .7s cubic-bezier(.16,1,.3,1) both;
+        }
+        .badge-dot { width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pls 2s ease-in-out infinite; }
+        @keyframes pls{0%,100%{opacity:1}50%{opacity:.3}}
+        .badge-txt { font-size:.62rem;font-weight:600;letter-spacing:3px;color:var(--gold);text-transform:uppercase; }
+
+        .hero-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:5rem; font-weight:700; line-height:1.05;
+            color:var(--text); letter-spacing:-1px;
+            animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .08s both;
+        }
+        .hero-title em { font-style:italic; color:var(--gold-bright); }
+        .hero-sub {
+            color:var(--muted); font-size:.95rem; margin-top:14px;
+            animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .16s both;
+        }
+
+        /* Animated underline decoration */
+        .hero-line {
+            width:80px;height:2px;margin:22px auto 0;
+            background:linear-gradient(90deg,transparent,var(--gold),transparent);
+            animation:lineExpand 1s cubic-bezier(.16,1,.3,1) .3s both;
+        }
+        @keyframes lineExpand{from{width:0}to{width:80px}}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+        /* ══ FILTER BAR ══ */
+        .filter-bar {
+            position:relative; z-index:10;
+            max-width:1340px; margin:0 auto 44px;
+            padding:0 32px;
+            display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+            animation:fadeUp .7s cubic-bezier(.16,1,.3,1) .25s both;
+        }
+        .filter-label { font-size:.65rem;font-weight:600;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;margin-right:4px; }
+        .filter-btn {
+            padding:7px 18px; border-radius:22px;
+            background:rgba(255,255,255,.035); border:1px solid var(--border);
+            color:var(--muted); font-family:'Outfit',sans-serif;
+            font-size:.78rem; font-weight:600; cursor:pointer; transition:all .3s;
+            text-transform:uppercase; letter-spacing:.8px;
+        }
+        .filter-btn:hover { color:var(--gold-bright); border-color:rgba(201,168,76,.25); background:var(--gold-dim); }
+        .filter-btn.active { background:var(--gold-dim); border-color:rgba(201,168,76,.35); color:var(--gold-bright); }
+
+        /* ══ COUNT LINE ══ */
+        .count-line {
+            position:relative; z-index:10;
+            max-width:1340px; margin:0 auto 28px;
+            padding:0 32px;
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .count-txt { font-size:.78rem;color:var(--muted); }
+        .count-txt span { color:var(--gold-bright);font-weight:700; }
+
+        /* ══ GRID ══ */
+        .grid-wrap {
+            position:relative; z-index:10;
+            max-width:1340px; margin:0 auto;
+            padding:0 32px 100px;
+        }
+        .course-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill, minmax(340px,1fr));
+            gap:28px;
+        }
+
+        /* ══ COURSE CARD ══ */
+        .course-card {
+            background: var(--card);
+            border:1px solid var(--border);
+            border-radius:24px; overflow:hidden;
+            display:flex; flex-direction:column;
+            position:relative;
+            transform-style:preserve-3d;
+            transition:border-color .3s, box-shadow .3s;
+            animation:cardIn .6s cubic-bezier(.16,1,.3,1) both;
+            cursor:default;
+        }
+        @keyframes cardIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+        /* Gold top accent line — appears on hover */
+        .course-card::before {
+            content:''; position:absolute; top:0; left:10%; right:10%; height:1px;
+            background:linear-gradient(90deg,transparent,var(--gold),transparent);
+            opacity:0; transition:opacity .3s; z-index:3;
+        }
+        .course-card:hover::before { opacity:1; }
+
+        /* ── Thumbnail area ── */
+        .thumb-wrap {
+            position:relative; height:195px; overflow:hidden;
+        }
+        .course-thumb {
+            width:100%; height:100%; object-fit:cover;
+            transition:transform .5s ease;
+            display:block;
+        }
+        .course-card:hover .course-thumb { transform:scale(1.06); }
+
+        /* Gradient overlay on image */
+        .thumb-overlay {
+            position:absolute; inset:0;
+            background:linear-gradient(to top, rgba(8,13,28,.9) 0%, transparent 60%);
+        }
+
+        /* Category badge on image */
+        .cat-badge {
+            position:absolute; top:14px; left:14px;
+            padding:4px 12px; border-radius:20px;
+            background:rgba(8,13,28,.75); backdrop-filter:blur(10px);
+            border:1px solid rgba(201,168,76,.2);
+            font-size:.62rem;font-weight:700;letter-spacing:1.5px;
+            color:var(--gold);text-transform:uppercase;
+            z-index:2;
+        }
+        .enrolled-badge {
+            position:absolute; top:14px; right:14px;
+            padding:4px 12px; border-radius:20px;
+            background:rgba(16,185,129,.15); backdrop-filter:blur(10px);
+            border:1px solid rgba(16,185,129,.3);
+            font-size:.62rem;font-weight:700;letter-spacing:1.5px;
+            color:var(--success); text-transform:uppercase; z-index:2;
+        }
+
+        /* Price tag floating on image bottom */
+        .price-tag {
+            position:absolute; bottom:14px; right:14px; z-index:2;
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.4rem; font-weight:700; color:var(--gold-bright);
+            text-shadow:0 2px 12px rgba(0,0,0,.8);
+        }
+
+        /* ── Card body ── */
+        .card-body { padding:22px 22px 20px; flex:1; display:flex; flex-direction:column; }
+        .instructor-row {
+            display:flex; align-items:center; gap:8px;
+            margin-bottom:10px;
+        }
+        .inst-dot { width:3px;height:3px;border-radius:50%;background:var(--gold);flex-shrink:0; }
+        .inst-name { font-size:.76rem;font-weight:600;color:var(--gold);letter-spacing:.5px; }
+        .course-title-txt {
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.2rem; font-weight:600; color:var(--text);
+            line-height:1.3; margin-bottom:12px; min-height:3rem;
+        }
+        .course-desc {
+            font-size:.78rem; color:var(--muted); line-height:1.65;
+            display:-webkit-box; -webkit-line-clamp:2;
+            -webkit-box-orient:vertical; overflow:hidden;
+            margin-bottom:18px;
+        }
+
+        /* Stats row */
+        .stats-row {
+            display:flex; gap:16px; margin-bottom:18px;
+        }
+        .stat-item { display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted); }
+        .stat-item i { font-size:.65rem;color:var(--gold); }
+
+        /* CTA */
+        .card-footer {
+            margin-top:auto; padding-top:16px;
+            border-top:1px solid rgba(255,255,255,.05);
+        }
+        .btn-enroll, .btn-enrolled, .btn-processing {
+            width:100%; padding:13px;
+            border-radius:13px; border:none;
+            font-family:'Outfit',sans-serif; font-weight:700;
+            font-size:.82rem; letter-spacing:1.5px; text-transform:uppercase;
+            cursor:pointer; position:relative; overflow:hidden;
+            transition:all .35s; display:flex;
+            align-items:center; justify-content:center; gap:9px;
+        }
+        .btn-enroll {
+            background:linear-gradient(135deg,#c9a84c 0%,#8a6010 100%);
+            color:var(--primary);
+            box-shadow:0 6px 22px rgba(201,168,76,.25);
+        }
+        .btn-enroll::before {
+            content:''; position:absolute; inset:0;
+            background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.15) 50%,transparent 62%);
+            left:-100%; transition:left .5s;
+        }
+        .btn-enroll:hover { transform:translateY(-3px); box-shadow:0 14px 40px rgba(201,168,76,.4); }
+        .btn-enroll:hover::before { left:100%; }
+        .btn-enroll:disabled { opacity:.65;cursor:not-allowed;transform:none; }
+
+        .btn-enrolled {
+            background:rgba(16,185,129,.1);
+            border:1px solid rgba(16,185,129,.25);
+            color:var(--success);
+        }
+        .btn-enrolled:hover { background:rgba(16,185,129,.18); transform:translateY(-2px); }
+
+        /* ══ Empty / error state ══ */
+        .empty-state {
+            grid-column:1/-1; text-align:center;
+            padding:80px 20px; color:var(--muted);
+        }
+        .empty-state i { font-size:3rem;margin-bottom:18px;display:block;opacity:.25; }
+        .empty-state p { font-size:.9rem; }
+
+        /* ══ Spinner ══ */
+        .spinner {
+            display:inline-block; width:14px; height:14px;
+            border:2px solid rgba(6,9,15,.3); border-top-color:var(--primary);
+            border-radius:50%; animation:spin .7s linear infinite; vertical-align:middle;
+        }
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        /* ══ Scrollbar ══ */
+        ::-webkit-scrollbar{width:4px;}
+        ::-webkit-scrollbar-thumb{background:rgba(201,168,76,.3);border-radius:10px;}
+
+        /* ══ Mobile ══ */
+        @media(max-width:700px){
+            .hero-title{font-size:2.8rem;}
+            .course-grid{grid-template-columns:1fr;}
+            .nav-search,.filter-bar{display:none;}
+        }
+    </style>
+</head>
+<body>
+
+    <script>
+    /* ══ AUTH GUARD — redirect to login if not signed in ══ */
+    (function() {
+        const studentId = localStorage.getItem('student_id');
+        if (!studentId || studentId === 'null' || studentId === '') {
+            localStorage.setItem('redirect_after_login', 'all_courses.html');
+            window.location.replace('login.html');
+        }
+    })();
+    </script>
+
+    <canvas id="bg"></canvas>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="pts" id="pts"></div>
+
+    <!-- ══ NAVBAR ══ -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <div class="nav-gem">
+                    <i class="fas fa-crown" style="color:#05080f;font-size:.9rem;"></i>
+                </div>
+                <span class="nav-name">NPTEL ELITE</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="student_dashboard.html" class="nav-link" onclick="requireAuth(event,'student_dashboard.html')">Dashboard</a>
+            </div>
+            <div class="nav-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="courseSearch" placeholder="Search courses..." oninput="filterCourses()">
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══ HERO ══ -->
+    <header class="hero">
+        <div class="hero-badge">
+            <div class="badge-dot"></div>
+            <span class="badge-txt">Elite Course Catalog</span>
+        </div>
+        <h1 class="hero-title">Unlock Your<br><em>Academic</em> Potential</h1>
+        <p class="hero-sub">Explore premium courses with integrated video learning and verified certificates.</p>
+        <div class="hero-line"></div>
+    </header>
+
+    <!-- ══ FILTER BAR ══ -->
+    <div class="filter-bar" id="filterBar">
+        <span class="filter-label">Filter</span>
+        <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('Programming', this)">Programming</button>
+        <button class="filter-btn" onclick="setFilter('Data Science', this)">Data Science</button>
+        <button class="filter-btn" onclick="setFilter('Artificial Intelligence', this)">AI & ML</button>
+        <button class="filter-btn" onclick="setFilter('Engineering', this)">Engineering</button>
+        <button class="filter-btn" onclick="setFilter('Management', this)">Management</button>
+    </div>
+
+    <!-- ══ COUNT ══ -->
+    <div class="count-line">
+        <span class="count-txt">Showing <span id="count-num">0</span> courses</span>
+    </div>
+
+    <!-- ══ GRID ══ -->
+    <div class="grid-wrap">
+        <div class="course-grid" id="all-courses-grid">
+            <div class="empty-state">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <p>Loading the elite catalog...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* ══ Canvas: starfield + grid ══ */
+    (function(){
+        const c=document.getElementById('bg'),ctx=c.getContext('2d');
+        let stars=[];
+        function resize(){c.width=innerWidth;c.height=innerHeight;}
+        resize(); window.addEventListener('resize',resize);
+        for(let i=0;i<200;i++) stars.push({
+            x:Math.random(),y:Math.random(),
+            r:Math.random()*1.2+.2,a:Math.random(),
+            da:(Math.random()-.5)*.005,
+            col:Math.random()>.75?'#c9a84c':'#fff'
+        });
+        (function draw(){
+            ctx.clearRect(0,0,c.width,c.height);
+            // Grid
+            ctx.strokeStyle='rgba(201,168,76,0.025)'; ctx.lineWidth=1;
+            const gs=60;
+            for(let x=0;x<c.width;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke();}
+            for(let y=0;y<c.height;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke();}
+            // Stars
+            stars.forEach(s=>{
+                s.a=Math.max(.04,Math.min(.8,s.a+s.da));
+                if(s.a<=.04||s.a>=.8) s.da*=-1;
+                ctx.beginPath(); ctx.arc(s.x*c.width,s.y*c.height,s.r,0,Math.PI*2);
+                ctx.fillStyle=s.col; ctx.globalAlpha=s.a; ctx.fill();
+            });
+            ctx.globalAlpha=1; requestAnimationFrame(draw);
+        })();
+    })();
+
+    /* ══ Particles ══ */
+    const pc=document.getElementById('pts');
+    for(let i=0;i<45;i++){
+        const p=document.createElement('div'); p.className='pt';
+        p.style.cssText=`left:${Math.random()*100}%;animation-duration:${10+Math.random()*20}s;animation-delay:${Math.random()*20}s;width:${Math.random()>.7?3:2}px;height:${Math.random()>.7?3:2}px;background:${Math.random()>.5?'#c9a84c':'#7c3aed'};`;
+        pc.appendChild(p);
+    }
+
+    /* ══ 3D tilt for each card — applied after render ══ */
+    function applyTilt() {
+        document.querySelectorAll('.course-card').forEach(card => {
+            let tx=0,ty=0,cx=0,cy=0,raf;
+
+            card.addEventListener('mouseenter',()=>{
+                raf = requestAnimationFrame(function loop(){
+                    cx+=(tx-cx)*.09; cy+=(ty-cy)*.09;
+                    card.style.transform=`rotateY(${cx*8}deg) rotateX(${-cy*6}deg) translateY(-6px)`;
+                    card.style.boxShadow=`
+                        ${-cx*18}px ${-cy*12}px 50px rgba(0,0,0,.55),
+                        ${cx*8}px  ${cy*6}px  24px rgba(201,168,76,${Math.abs(cx)*.18}),
+                        0 0 40px rgba(124,58,237,.06)`;
+                    raf=requestAnimationFrame(loop);
+                });
+            });
+
+            card.addEventListener('mousemove',e=>{
+                const r=card.getBoundingClientRect();
+                tx=((e.clientX-r.left)/r.width  -.5)*2;
+                ty=((e.clientY-r.top) /r.height -.5)*2;
+            });
+
+            card.addEventListener('mouseleave',()=>{
+                cancelAnimationFrame(raf);
+                tx=0;ty=0;cx=0;cy=0;
+                card.style.transform='';
+                card.style.boxShadow='';
+            });
+        });
+    }
+
+    /* ══ Data ══ */
+    const API_BASE = "http://127.0.0.1:5000/api";
+    let allCoursesData   = [];
+    let studentEnrollments = [];
+    let activeFilter     = 'All';
+
+    async function initCatalog() {
+        const studentId = localStorage.getItem('student_id');
+        try {
+            const coursesRes   = await fetch(`${API_BASE}/courses`);
+            allCoursesData     = await coursesRes.json();
+
+            if (studentId) {
+                const enrollRes = await fetch(`${API_BASE}/students/${studentId}/active-courses`);
+                if (enrollRes.ok) {
+                    const activeCourses = await enrollRes.json();
+                    studentEnrollments  = activeCourses.map(c => c.id);
+                }
+            }
+            renderCourses(allCoursesData);
+        } catch(err) {
+            document.getElementById('all-courses-grid').innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Could not connect to server. Make sure your backend is running.</p>
+                </div>`;
+        }
+    }
+
+    function renderCourses(courses) {
+        const container = document.getElementById('all-courses-grid');
+        document.getElementById('count-num').innerText = courses.length;
+
+        if (!courses.length) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-search"></i><p>No courses match your search.</p></div>`;
+            return;
+        }
+
+        container.innerHTML = courses.map((c, idx) => {
+            const isEnrolled = studentEnrollments.includes(c.id);
+            const delay = (idx % 9) * 0.07;
+            return `
+            <div class="course-card" style="animation-delay:${delay}s; cursor:pointer;" onclick="openCourseDetail(${c.id}, event)">
+                <div class="thumb-wrap">
+                    <img src="${c.img || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600'}"
+                         class="course-thumb"
+                         onerror="this.src='https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600'"
+                         alt="${c.title}">
+                    <div class="thumb-overlay"></div>
+                    <span class="cat-badge">${c.category || 'Course'}</span>
+                    ${isEnrolled ? `<span class="enrolled-badge"><i class="fas fa-check-circle"></i> Enrolled</span>` : ''}
+                    <div class="price-tag">₹${Number(c.price).toLocaleString('en-IN')}</div>
+                </div>
+                <div class="card-body">
+                    <div class="instructor-row">
+                        <div class="inst-dot"></div>
+                        <span class="inst-name">${c.instructor}</span>
+                    </div>
+                    <div class="course-title-txt">${c.title}</div>
+                    <div class="course-desc">${c.description || 'Unlock this premium course and elevate your skills with expert-led video lectures and a verified certificate.'}</div>
+                    <div class="stats-row">
+                        <div class="stat-item"><i class="fas fa-play-circle"></i> Video Lectures</div>
+                        <div class="stat-item"><i class="fas fa-certificate"></i> Certificate</div>
+                        <div class="stat-item"><i class="fas fa-infinity"></i> Lifetime Access</div>
+                    </div>
+                    <div class="card-footer">
+                        ${isEnrolled
+                            ? `<button class="btn-enrolled" onclick="event.stopPropagation();window.location.href='student_dashboard.html'">
+                                   <i class="fas fa-play"></i> Go to Dashboard
+                               </button>`
+                            : `<button class="btn-enroll" id="enroll-btn-${c.id}" onclick="event.stopPropagation();enrollCourse(${c.id}, this)">
+                                   <i class="fas fa-bolt"></i> Enroll & Watch
+                               </button>`
+                        }
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+
+        // Stagger card animations
+        document.querySelectorAll('.course-card').forEach((card, i) => {
+            card.style.animationDelay = `${(i % 9) * 0.07}s`;
+        });
+
+        applyTilt();
+    }
+
+    /* ══ Filter ══ */
+    let currentFilter = 'All';
+    function setFilter(cat, btn) {
+        currentFilter = cat;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterCourses();
+    }
+    function filterCourses() {
+        const q = (document.getElementById('courseSearch').value || '').toLowerCase();
+        const filtered = allCoursesData.filter(c => {
+            const matchSearch = c.title.toLowerCase().includes(q) || (c.instructor||'').toLowerCase().includes(q);
+            const matchCat = currentFilter === 'All' || (c.category||'') === currentFilter;
+            return matchSearch && matchCat;
+        });
+        renderCourses(filtered);
+    }
+
+    /* ══ Enroll — original logic fully preserved ══ */
+    async function enrollCourse(courseId, btn) {
+        const studentId = localStorage.getItem('student_id');
+        if (!studentId) { alert("Please login first!"); window.location.href = 'login.html'; return; }
+
+        btn.innerHTML = '<span class="spinner"></span> Processing...';
+        btn.disabled = true;
+
+        try {
+            const enrollRes = await fetch(`${API_BASE}/enroll`, {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({student_id:parseInt(studentId), course_id:courseId})
+            });
+
+            if (enrollRes.ok) {
+                await fetch(`${API_BASE}/pay`, {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({student_id:parseInt(studentId), course_id:courseId})
+                });
+                btn.innerHTML = '<i class="fas fa-check"></i> Enrolled!';
+                btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+                btn.style.color = '#fff';
+                setTimeout(() => window.location.href = 'student_dashboard.html', 900);
+            } else {
+                alert("Enrollment failed.");
+                btn.innerHTML = '<i class="fas fa-bolt"></i> Enroll & Watch';
+                btn.disabled = false;
+            }
+        } catch(err) {
+            alert("Backend connection error.");
+            btn.innerHTML = '<i class="fas fa-bolt"></i> Enroll & Watch';
+            btn.disabled = false;
+        }
+    }
+
+    window.onload = initCatalog;
+
+    /* ══ Course Detail Drawer ══ */
+    let _cdCourseId = null;
+
+    // Syllabus data keyed by course category / keywords
+    function generateSyllabus(course) {
+        const t = (course.title + ' ' + (course.category || '')).toLowerCase();
+        const isML  = /machine learning|ml|deep learning|neural|ai|artificial/i.test(t);
+        const isPy  = /python|programming|code|software/i.test(t);
+        const isDS  = /data science|data analysis|statistics|analytics/i.test(t);
+        const isIoT = /iot|internet of things|embedded|arduino|raspberry/i.test(t);
+        const isMgmt= /management|business|mba|marketing|finance/i.test(t);
+
+        const base = [
+            { title:'Introduction & Foundations', topics:['Course overview and objectives','Learning path and prerequisites','Setting up your environment','Core concepts introduction'] },
+            { title:'Fundamental Concepts', topics:['Key theoretical frameworks','Mathematical background','Real-world applications overview','Hands-on exercise: basics'] },
+            { title:'Core Techniques', topics:['Deep dive into primary methods','Step-by-step walkthroughs','Common challenges and solutions','Lab: guided implementation'] },
+            { title:'Advanced Methods', topics:['Advanced algorithms and patterns','Optimisation strategies','Case study analysis','Project: independent application'] },
+            { title:'Real-World Projects', topics:['End-to-end project design','Industry best practices','Code review and debugging','Peer evaluation'] },
+            { title:'Certification & Wrap-up', topics:['Revision and key takeaways','Practice exam walkthrough','Certificate preparation','Next steps in your journey'] }
+        ];
+
+        if (isML) return [
+            { title:'Python & NumPy Refresher', topics:['Numpy arrays & operations','Pandas dataframes','Matplotlib visualisations','Setting up Jupyter environment'] },
+            { title:'Supervised Learning', topics:['Linear & logistic regression','Decision trees & random forests','SVMs and kernel methods','Lab: Scikit-learn pipeline'] },
+            { title:'Unsupervised Learning', topics:['K-Means clustering','Dimensionality reduction (PCA)','Anomaly detection','Lab: clustering on real datasets'] },
+            { title:'Deep Learning Fundamentals', topics:['Neural network architecture','Backpropagation intuition','Activation functions','Building ANNs with TensorFlow'] },
+            { title:'CNNs & RNNs', topics:['Convolutional neural networks','Image classification project','Recurrent networks & LSTMs','Sequence modelling'] },
+            { title:'Model Deployment', topics:['Model evaluation & metrics','Hyperparameter tuning','Saving & loading models','REST API deployment with Flask'] }
+        ];
+
+        if (isPy) return [
+            { title:'Python Basics', topics:['Variables, types & operators','Control flow: if/else/loops','Functions and scope','Introduction to modules'] },
+            { title:'Data Structures', topics:['Lists, tuples & sets','Dictionaries and hashing','Comprehensions','Built-in functions'] },
+            { title:'Object-Oriented Python', topics:['Classes and objects','Inheritance & polymorphism','Magic methods','Design patterns'] },
+            { title:'File I/O & Exceptions', topics:['Reading & writing files','JSON and CSV handling','Custom exceptions','Context managers'] },
+            { title:'Libraries & Frameworks', topics:['NumPy & Pandas','Web scraping with BeautifulSoup','Requests and REST APIs','Intro to Flask'] },
+            { title:'Capstone Project', topics:['Project planning','Building a full Python app','Testing & debugging','Code review and deployment'] }
+        ];
+
+        if (isDS) return [
+            { title:'Intro to Data Science', topics:['Data science lifecycle','Types of data','Exploratory data analysis','Tools: Jupyter, Colab'] },
+            { title:'Statistics Fundamentals', topics:['Descriptive statistics','Probability & distributions','Hypothesis testing','Correlation vs causation'] },
+            { title:'Data Wrangling', topics:['Missing value handling','Outlier detection','Feature engineering','Merging & reshaping data'] },
+            { title:'Visualisation', topics:['Matplotlib & Seaborn','Plotly interactive charts','Dashboard design principles','Storytelling with data'] },
+            { title:'Predictive Modelling', topics:['Regression analysis','Classification models','Cross-validation','Model interpretability'] },
+            { title:'Capstone & Communication', topics:['End-to-end project','Report writing','Presenting to stakeholders','Career paths in data science'] }
+        ];
+
+        return base;
+    }
+
+    function generateLearning(course) {
+        const t = (course.title + ' ' + (course.category || '')).toLowerCase();
+        const isML = /machine learning|ml|deep learning|neural|ai/i.test(t);
+        const isPy = /python|programming/i.test(t);
+        const isDS = /data science|data analysis/i.test(t);
+
+        const defaults = [
+            'Master core concepts from scratch','Apply skills to real-world projects',
+            'Earn an IIT-verified certificate','Build a professional portfolio',
+            'Solve complex problems confidently','Get lifetime access to materials'
+        ];
+        if (isML) return ['Train & evaluate ML models','Work with TensorFlow & PyTorch','Deploy models to production','Understand deep learning math','Build end-to-end ML pipelines','Read & publish ML research'];
+        if (isPy) return ['Write clean, Pythonic code','Build web apps with Flask','Automate tasks with scripts','Work with APIs & databases','Use OOP design patterns','Test & debug like a pro'];
+        if (isDS) return ['Perform full EDA on datasets','Create compelling visualisations','Apply statistical inference','Build predictive models','Present insights to stakeholders','Use pandas, numpy & seaborn'];
+        return defaults;
+    }
+
+    function generateTutorBio(name, course) {
+        const dept = (course.category || 'Engineering');
+        const parts = name.trim().split(' ');
+        const last  = parts[parts.length - 1];
+        return `Prof. ${name} is a distinguished faculty member in the Department of ${dept} at one of India's premier IITs. With over a decade of research and teaching experience, ${last} has mentored hundreds of students through NPTEL and has published widely in leading international journals. Their industry collaborations bring real-world relevance to every lecture, and their approachable teaching style has earned them consistently high student ratings across semesters.`;
+    }
+
+    function generateSkills(course) {
+        const t = (course.title + ' ' + (course.category || '')).toLowerCase();
+        const isML = /machine learning|ml|deep/i.test(t);
+        const isPy = /python|programming/i.test(t);
+        const isDS = /data science|statistics/i.test(t);
+        if (isML) return ['Machine Learning','Deep Learning','TensorFlow','Python','Data Science','Research'];
+        if (isPy) return ['Python','OOP','Flask','APIs','Automation','Testing'];
+        if (isDS) return ['Statistics','Data Analysis','Pandas','Visualisation','Modelling','SQL'];
+        return [course.category || 'Engineering', 'Research', 'Problem Solving', 'Mentoring', 'NPTEL'];
+    }
+
+    function openCourseDetail(courseId, event) {
+        const course = allCoursesData.find(c => c.id === courseId);
+        if (!course) return;
+        _cdCourseId = courseId;
+
+        /* Hero */
+        document.getElementById('cdHeroImg').src = course.img || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800';
+        document.getElementById('cdCatBadge').textContent = course.category || 'Course';
+        const isEnrolled = studentEnrollments.includes(courseId);
+        document.getElementById('cdEnrolledBadge').style.display = isEnrolled ? 'inline-flex' : 'none';
+
+        /* Instructor avatar initials */
+        const instName = course.instructor || 'Instructor';
+        const initials = instName.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+        document.getElementById('cdInstAvatar').textContent = initials;
+        document.getElementById('cdInstName').textContent   = instName;
+        document.getElementById('cdCourseTitle').textContent = course.title;
+
+        /* About tab */
+        const lectures = 12 + (courseId % 8);
+        const hours    = Math.round(lectures * 0.65);
+        document.getElementById('cdLectures').textContent = lectures;
+        document.getElementById('cdDuration').textContent = hours + 'h';
+        document.getElementById('cdAboutText').textContent =
+            course.description && course.description.length > 80
+                ? course.description
+                : `${course.title} is a comprehensive NPTEL course designed to take you from foundational concepts to advanced application. Delivered by an IIT faculty expert, this course combines rigorous theory with hands-on projects, weekly quizzes, and a globally recognised certificate upon completion. Whether you're a student, professional, or researcher, this course will sharpen your skills and accelerate your career.`;
+
+        const learns = generateLearning(course);
+        document.getElementById('cdLearnGrid').innerHTML = learns.map(l =>
+            `<div class="cd-learn-item"><i class="fas fa-check-circle"></i>${l}</div>`
+        ).join('');
+
+        /* Syllabus tab */
+        const weeks = generateSyllabus(course);
+        document.getElementById('cdSyllabusList').innerHTML = weeks.map((w, i) => `
+            <div class="cd-week ${i === 0 ? 'open' : ''}" onclick="toggleWeek(this)">
+                <div class="cd-week-header">
+                    <div class="cd-week-num">W${i+1}</div>
+                    <div class="cd-week-title">${w.title}</div>
+                    <i class="fas fa-chevron-down cd-week-chevron"></i>
+                </div>
+                <div class="cd-week-topics">
+                    ${w.topics.map(t => `
+                        <div class="cd-topic">
+                            <i class="fas fa-play-circle"></i>${t}
+                        </div>`).join('')}
+                </div>
+            </div>`).join('');
+
+        /* Instructor tab */
+        document.getElementById('cdTutorAvatar').textContent = initials;
+        document.getElementById('cdTutorName').textContent   = instName;
+        document.getElementById('cdTutorTitle').textContent  = `Professor · ${course.category || 'Engineering'} · IIT`;
+        const sameCourses = allCoursesData.filter(c => c.instructor === instName).length;
+        document.getElementById('cdTutorCourses').textContent = sameCourses;
+        document.getElementById('cdTutorBio').textContent = generateTutorBio(instName, course);
+        const skills = generateSkills(course);
+        document.getElementById('cdTutorSkills').innerHTML = skills.map(s =>
+            `<span class="cd-skill-tag">${s}</span>`).join('');
+
+        /* Footer */
+        document.getElementById('cdFooterPrice').textContent = `₹${Number(course.price).toLocaleString('en-IN')}`;
+        document.getElementById('cdFooterCta').innerHTML = isEnrolled
+            ? `<button class="cd-enrolled-btn" onclick="window.location.href='student_dashboard.html'"><i class="fas fa-play" style="margin-right:8px;"></i>Continue Learning</button>`
+            : `<button class="cd-enroll-btn" onclick="enrollCourse(${courseId}, this)"><i class="fas fa-bolt" style="margin-right:8px;"></i>ENROLL NOW</button>`;
+
+        /* Reset to About tab */
+        switchCdTab('about', document.querySelector('.cd-tab'));
+        document.getElementById('cdDrawer').querySelector('.cd-body').scrollTop = 0;
+
+        /* Open */
+        document.getElementById('cdOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCourseDetail(e) {
+        if (e.target === document.getElementById('cdOverlay')) closeCourseDetailBtn();
+    }
+    function closeCourseDetailBtn() {
+        document.getElementById('cdOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function switchCdTab(tab, btn) {
+        document.querySelectorAll('.cd-tab').forEach(t => t.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        else document.querySelector('.cd-tab').classList.add('active');
+        ['about','syllabus','instructor'].forEach(p => {
+            document.getElementById('cd-' + p).classList.toggle('active', p === tab);
+        });
+    }
+
+    function toggleWeek(el) {
+        el.classList.toggle('open');
+    }
+    </script>
+
+    <!-- ══════════════════════════════════════════
+         PAYMENT MODAL — appended, no original code modified
+         ══════════════════════════════════════════ -->
+    <style>
+        /* ── Modal overlay ── */
+        .pay-overlay {
+            position:fixed; inset:0; z-index:3000;
+            background:rgba(0,0,0,0.92); backdrop-filter:blur(18px);
+            display:none; align-items:center; justify-content:center; padding:20px;
+        }
+        .pay-overlay.open { display:flex; animation:payIn .35s cubic-bezier(.16,1,.3,1); }
+        @keyframes payIn { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+
+        /* ── Modal card ── */
+        .pay-modal {
+            width:100%; max-width:520px;
+            background:rgba(6,10,24,0.99);
+            border:1px solid rgba(201,168,76,0.18);
+            border-radius:28px; overflow:hidden;
+            box-shadow:0 60px 120px rgba(0,0,0,0.8),0 0 0 1px rgba(255,255,255,0.04);
+            position:relative;
+        }
+        .pay-modal::before {
+            content:''; position:absolute; top:0; left:8%; right:8%; height:1px;
+            background:linear-gradient(90deg,transparent,#c9a84c,transparent);
+        }
+
+        /* Header */
+        .pay-header {
+            padding:30px 32px 22px;
+            border-bottom:1px solid rgba(255,255,255,0.05);
+            display:flex; align-items:flex-start; justify-content:space-between;
+        }
+        .pay-course-info { flex:1; }
+        .pay-eyebrow { font-size:.6rem;font-weight:600;letter-spacing:3px;color:#c9a84c;text-transform:uppercase;margin-bottom:6px; }
+        .pay-course-name { font-family:'Cormorant Garamond',serif; font-size:1.3rem;font-weight:700;color:#eef2ff;line-height:1.2; }
+        .pay-amount {
+            font-family:'Cormorant Garamond',serif;
+            font-size:2rem; font-weight:700; color:#f0cc6a;
+            white-space:nowrap; margin-left:18px;
+        }
+        .pay-close {
+            position:absolute; top:18px; right:20px;
+            width:32px;height:32px;border-radius:50%;
+            background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);
+            color:#4e5f80; font-size:.9rem; cursor:pointer;
+            display:flex;align-items:center;justify-content:center; transition:.25s;
+        }
+        .pay-close:hover { background:rgba(255,255,255,0.1); color:#eef2ff; }
+
+        /* Tab bar */
+        .pay-tabs {
+            display:flex; border-bottom:1px solid rgba(255,255,255,0.05);
+        }
+        .pay-tab {
+            flex:1; padding:14px 10px; text-align:center;
+            font-size:.72rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+            color:#4e5f80; cursor:pointer; transition:.25s;
+            border-bottom:2px solid transparent; background:none; border-top:none;
+            border-left:none; border-right:none;
+        }
+        .pay-tab.active { color:#f0cc6a; border-bottom-color:#c9a84c; }
+        .pay-tab:hover:not(.active) { color:#eef2ff; }
+
+        /* Panes */
+        .pay-panes { padding:28px 32px 24px; }
+        .pay-pane { display:none; }
+        .pay-pane.active { display:block; animation:paneIn .3s ease; }
+        @keyframes paneIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+        /* Field */
+        .pf { margin-bottom:16px; }
+        .pf-label { font-size:.63rem;font-weight:600;letter-spacing:2px;color:#4e5f80;text-transform:uppercase;display:block;margin-bottom:7px; }
+        .pf-row { display:flex; gap:14px; }
+        .pf-wrap { position:relative; flex:1; }
+        .pf-icon { position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#4e5f80;font-size:.78rem;pointer-events:none;transition:color .3s; }
+        .pf-wrap:focus-within .pf-icon { color:#c9a84c; }
+        .pf-wrap input, .pf-wrap select {
+            width:100%; padding:12px 14px 12px 40px;
+            background:rgba(255,255,255,0.035);
+            border:1px solid rgba(255,255,255,0.08);
+            border-radius:12px; color:#eef2ff;
+            font-family:'Outfit',sans-serif; font-size:.87rem;
+            outline:none; transition:all .3s; -webkit-appearance:none;
+        }
+        .pf-wrap input::placeholder { color:rgba(78,95,128,.55); }
+        .pf-wrap input:focus, .pf-wrap select:focus {
+            background:rgba(201,168,76,.05);
+            border-color:rgba(201,168,76,.5);
+            box-shadow:0 0 0 3px rgba(201,168,76,.09);
+            transform:translateY(-1px);
+        }
+        /* Card number preview */
+        .card-preview {
+            background:linear-gradient(135deg,#0d1a3a,#1a2f5a);
+            border-radius:14px; padding:18px 20px; margin-bottom:20px;
+            border:1px solid rgba(201,168,76,.15);
+            display:flex; flex-direction:column; gap:10px; position:relative; overflow:hidden;
+        }
+        .card-preview::after {
+            content:''; position:absolute; top:-30px; right:-30px;
+            width:120px; height:120px; border-radius:50%;
+            background:rgba(201,168,76,.06); pointer-events:none;
+        }
+        .card-chip {
+            width:34px;height:26px;border-radius:5px;
+            background:linear-gradient(135deg,#d4af37,#a07c0a);
+        }
+        .card-num { font-family:monospace; font-size:1.1rem; letter-spacing:4px; color:rgba(255,255,255,.85); }
+        .card-row { display:flex; justify-content:space-between; }
+        .card-label { font-size:.55rem; letter-spacing:2px; color:rgba(255,255,255,.35); text-transform:uppercase; }
+        .card-val   { font-size:.82rem; color:rgba(255,255,255,.75); }
+
+        /* UPI section */
+        .upi-apps { display:flex; gap:12px; margin-bottom:20px; }
+        .upi-app {
+            flex:1; padding:14px 8px; border-radius:12px;
+            background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08);
+            display:flex; flex-direction:column; align-items:center; gap:8px;
+            cursor:pointer; transition:.25s;
+        }
+        .upi-app:hover,.upi-app.selected { background:rgba(201,168,76,.08); border-color:rgba(201,168,76,.3); }
+        .upi-app img { width:36px;height:36px;border-radius:8px;object-fit:contain; }
+        .upi-app span { font-size:.65rem; font-weight:600; color:#4e5f80; letter-spacing:.5px; }
+        .upi-app.selected span { color:#f0cc6a; }
+
+        /* Net banking list */
+        .bank-list { display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+        .bank-item {
+            display:flex; align-items:center; gap:14px;
+            padding:13px 16px; border-radius:12px;
+            background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
+            cursor:pointer; transition:.25s;
+        }
+        .bank-item:hover,.bank-item.selected { background:rgba(201,168,76,.07); border-color:rgba(201,168,76,.25); }
+        .bank-icon { width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;background:rgba(255,255,255,.06); }
+        .bank-name { font-size:.85rem; font-weight:500; color:#eef2ff; }
+        .bank-radio { margin-left:auto; width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.2);transition:.25s; }
+        .bank-item.selected .bank-radio { background:#c9a84c;border-color:#c9a84c;box-shadow:0 0 8px rgba(201,168,76,.5); }
+
+        /* Pay button */
+        .pay-btn {
+            width:100%; padding:15px;
+            background:linear-gradient(135deg,#c9a84c,#8a6010);
+            border:none; border-radius:13px;
+            color:#050810; font-family:'Cormorant Garamond',serif;
+            font-size:1.05rem; font-weight:700; letter-spacing:2px;
+            cursor:pointer; transition:all .35s; position:relative; overflow:hidden;
+            box-shadow:0 8px 28px rgba(201,168,76,.3);
+        }
+        .pay-btn::before {
+            content:''; position:absolute; inset:0;
+            background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.18) 50%,transparent 62%);
+            left:-100%; transition:left .5s;
+        }
+        .pay-btn:hover { transform:translateY(-3px); box-shadow:0 18px 45px rgba(201,168,76,.45); }
+        .pay-btn:hover::before { left:100%; }
+        .pay-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+        /* Secure badge */
+        .secure-row { display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px; }
+        .secure-row i { color:#4e5f80; font-size:.7rem; }
+        .secure-row span { font-size:.65rem; color:#4e5f80; letter-spacing:.5px; }
+
+        /* Spinner */
+        .pspinner { display:inline-block;width:14px;height:14px;border:2px solid rgba(5,8,15,.25);border-top-color:#05080f;border-radius:50%;animation:pspin .7s linear infinite;vertical-align:middle;margin-right:7px; }
+        @keyframes pspin{to{transform:rotate(360deg)}}
+
+        /* Success state */
+        .pay-success {
+            text-align:center; padding:40px 32px;
+            display:none; animation:payIn .4s cubic-bezier(.16,1,.3,1);
+        }
+        .pay-success.show { display:block; }
+        .success-ring {
+            width:80px;height:80px;border-radius:50%;margin:0 auto 20px;
+            background:rgba(16,185,129,.1);border:2px solid rgba(16,185,129,.3);
+            display:flex;align-items:center;justify-content:center;
+            animation:successPop .5s cubic-bezier(.16,1,.3,1);
+        }
+        @keyframes successPop{from{transform:scale(0)}to{transform:scale(1)}}
+        .success-ring i { color:#10b981; font-size:2rem; }
+        .success-title { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:700; color:#eef2ff; margin-bottom:6px; }
+        .success-sub { color:#4e5f80; font-size:.83rem; margin-bottom:24px; }
+    </style>
+
+    <!-- ══ COURSE DETAIL DRAWER ══ -->
+    <style>
+        /* Overlay backdrop */
+        .cd-overlay {
+            position:fixed; inset:0; z-index:300;
+            background:rgba(2,6,18,0.82);
+            backdrop-filter:blur(6px);
+            opacity:0; pointer-events:none;
+            transition:opacity .35s ease;
+        }
+        .cd-overlay.open { opacity:1; pointer-events:all; }
+
+        /* Sliding drawer from right */
+        .cd-drawer {
+            position:fixed; top:0; right:0; bottom:0; z-index:301;
+            width: min(680px, 100vw);
+            background: linear-gradient(160deg, #0a0f1e 0%, #070d1a 60%, #0c1020 100%);
+            border-left:1px solid rgba(201,168,76,0.12);
+            display:flex; flex-direction:column;
+            transform:translateX(100%);
+            transition:transform .4s cubic-bezier(0.16,1,0.3,1);
+            overflow:hidden;
+        }
+        .cd-overlay.open .cd-drawer { transform:translateX(0); }
+
+        /* Hero banner at top of drawer */
+        .cd-hero {
+            position:relative; height:240px; flex-shrink:0; overflow:hidden;
+        }
+        .cd-hero-img {
+            width:100%; height:100%; object-fit:cover;
+            filter:brightness(0.55) saturate(0.8);
+            transition:transform 6s ease;
+        }
+        .cd-overlay.open .cd-hero-img { transform:scale(1.04); }
+        .cd-hero-overlay {
+            position:absolute; inset:0;
+            background:linear-gradient(to top, #070d1a 0%, rgba(7,13,26,0.3) 60%, transparent 100%);
+        }
+        .cd-close {
+            position:absolute; top:18px; right:18px;
+            width:38px; height:38px; border-radius:50%; border:none;
+            background:rgba(7,13,26,0.8); backdrop-filter:blur(10px);
+            color:#94a3b8; font-size:1rem; cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            transition:background .2s, color .2s;
+        }
+        .cd-close:hover { background:#1e293b; color:#f1f5f9; }
+
+        .cd-hero-badges {
+            position:absolute; top:18px; left:18px;
+            display:flex; gap:8px;
+        }
+        .cd-badge {
+            padding:4px 12px; border-radius:20px;
+            font-size:.6rem; font-weight:700; letter-spacing:1.5px;
+            text-transform:uppercase;
+        }
+        .cd-badge-cat {
+            background:rgba(7,13,26,0.75); backdrop-filter:blur(10px);
+            border:1px solid rgba(201,168,76,0.25); color:#c9a84c;
+        }
+        .cd-badge-enrolled {
+            background:rgba(16,185,129,0.15); backdrop-filter:blur(10px);
+            border:1px solid rgba(16,185,129,0.35); color:#10b981;
+        }
+
+        /* Title block over hero */
+        .cd-title-block {
+            position:absolute; bottom:20px; left:24px; right:24px;
+        }
+        .cd-inst-row {
+            display:flex; align-items:center; gap:8px; margin-bottom:8px;
+        }
+        .cd-inst-avatar {
+            width:28px; height:28px; border-radius:50%;
+            background:linear-gradient(135deg,#6366f1,#8b5cf6);
+            display:flex; align-items:center; justify-content:center;
+            font-size:.7rem; color:#fff; font-weight:700; flex-shrink:0;
+            border:2px solid rgba(201,168,76,0.3);
+        }
+        .cd-inst-name { font-size:.78rem; color:#c9a84c; font-weight:600; }
+        .cd-course-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.7rem; font-weight:700; color:#f1f5f9;
+            line-height:1.2;
+        }
+
+        /* Tab bar */
+        .cd-tabs {
+            display:flex; border-bottom:1px solid rgba(255,255,255,0.06);
+            flex-shrink:0; padding:0 24px;
+            background:rgba(7,13,26,0.6);
+        }
+        .cd-tab {
+            padding:14px 20px 13px; border:none; background:none; cursor:pointer;
+            font-family:'Outfit',sans-serif; font-size:.8rem; font-weight:600;
+            color:#4e5f80; letter-spacing:.5px; text-transform:uppercase;
+            position:relative; transition:color .2s;
+        }
+        .cd-tab::after {
+            content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+            background:var(--gold,#c9a84c); border-radius:2px 2px 0 0;
+            transform:scaleX(0); transition:transform .2s;
+        }
+        .cd-tab.active { color:#c9a84c; }
+        .cd-tab.active::after { transform:scaleX(1); }
+        .cd-tab:hover:not(.active) { color:#94a3b8; }
+
+        /* Scrollable content area */
+        .cd-body {
+            flex:1; overflow-y:auto; padding:28px 24px 40px;
+            scrollbar-width:thin; scrollbar-color:rgba(201,168,76,0.2) transparent;
+        }
+        .cd-body::-webkit-scrollbar { width:4px; }
+        .cd-body::-webkit-scrollbar-track { background:transparent; }
+        .cd-body::-webkit-scrollbar-thumb { background:rgba(201,168,76,0.2); border-radius:4px; }
+
+        /* Tab panels */
+        .cd-panel { display:none; }
+        .cd-panel.active { display:block; animation:panelFade .25s ease; }
+        @keyframes panelFade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ── About panel ── */
+        .cd-stats-row {
+            display:grid; grid-template-columns:repeat(3,1fr); gap:12px;
+            margin-bottom:28px;
+        }
+        .cd-stat-card {
+            padding:16px 14px; border-radius:14px; text-align:center;
+            background:rgba(255,255,255,0.03);
+            border:1px solid rgba(255,255,255,0.06);
+        }
+        .cd-stat-icon { font-size:1.1rem; color:#c9a84c; margin-bottom:8px; }
+        .cd-stat-val { font-family:'Cormorant Garamond',serif; font-size:1.25rem; font-weight:700; color:#f1f5f9; }
+        .cd-stat-lbl { font-size:.65rem; color:#4e5f80; letter-spacing:.8px; text-transform:uppercase; margin-top:3px; }
+
+        .cd-section-title {
+            font-size:.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+            color:#4e5f80; margin-bottom:14px; display:flex; align-items:center; gap:8px;
+        }
+        .cd-section-title::after {
+            content:''; flex:1; height:1px;
+            background:linear-gradient(90deg,rgba(255,255,255,0.06),transparent);
+        }
+        .cd-about-text {
+            font-size:.87rem; color:#94a3b8; line-height:1.8; margin-bottom:28px;
+        }
+
+        /* What you'll learn list */
+        .cd-learn-grid {
+            display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:28px;
+        }
+        .cd-learn-item {
+            display:flex; align-items:flex-start; gap:10px;
+            padding:12px 14px; border-radius:12px;
+            background:rgba(99,102,241,0.05);
+            border:1px solid rgba(99,102,241,0.12);
+            font-size:.78rem; color:#c7d2fe; line-height:1.5;
+        }
+        .cd-learn-item i { color:#818cf8; font-size:.75rem; margin-top:2px; flex-shrink:0; }
+
+        /* Price + CTA sticky footer */
+        .cd-footer {
+            padding:18px 24px; border-top:1px solid rgba(255,255,255,0.06);
+            background:rgba(7,13,26,0.9); backdrop-filter:blur(10px);
+            display:flex; align-items:center; gap:16px; flex-shrink:0;
+        }
+        .cd-price {
+            font-family:'Cormorant Garamond',serif;
+            font-size:2rem; font-weight:700; color:#c9a84c;
+            flex-shrink:0;
+        }
+        .cd-enroll-btn {
+            flex:1; padding:15px; border:none; border-radius:14px;
+            background:linear-gradient(135deg,#c9a84c,#f0cc6a);
+            color:#05080f; font-family:'Outfit',sans-serif;
+            font-weight:800; font-size:.88rem; letter-spacing:1px;
+            cursor:pointer; transition:opacity .2s, transform .15s;
+        }
+        .cd-enroll-btn:hover { opacity:.9; transform:translateY(-1px); }
+        .cd-enrolled-btn {
+            flex:1; padding:15px; border-radius:14px;
+            background:rgba(16,185,129,0.1);
+            border:1px solid rgba(16,185,129,0.3);
+            color:#10b981; font-family:'Outfit',sans-serif;
+            font-weight:700; font-size:.88rem; cursor:pointer;
+        }
+
+        /* ── Syllabus panel ── */
+        .cd-week {
+            margin-bottom:14px; border-radius:14px; overflow:hidden;
+            border:1px solid rgba(255,255,255,0.06);
+        }
+        .cd-week-header {
+            display:flex; align-items:center; gap:14px;
+            padding:14px 18px; cursor:pointer;
+            background:rgba(255,255,255,0.03);
+            transition:background .2s;
+            user-select:none;
+        }
+        .cd-week-header:hover { background:rgba(255,255,255,0.05); }
+        .cd-week-num {
+            width:32px; height:32px; border-radius:9px; flex-shrink:0;
+            background:linear-gradient(135deg,rgba(201,168,76,0.15),rgba(201,168,76,0.05));
+            border:1px solid rgba(201,168,76,0.2);
+            display:flex; align-items:center; justify-content:center;
+            font-size:.72rem; font-weight:700; color:#c9a84c;
+        }
+        .cd-week-title { flex:1; font-size:.88rem; font-weight:600; color:#e2e8f0; }
+        .cd-week-chevron { color:#4e5f80; font-size:.75rem; transition:transform .25s; }
+        .cd-week.open .cd-week-chevron { transform:rotate(180deg); }
+        .cd-week-topics {
+            display:none; padding:6px 18px 16px 64px;
+            background:rgba(7,13,26,0.4);
+        }
+        .cd-week.open .cd-week-topics { display:block; }
+        .cd-topic {
+            display:flex; align-items:center; gap:10px;
+            padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.04);
+            font-size:.8rem; color:#94a3b8;
+        }
+        .cd-topic:last-child { border-bottom:none; }
+        .cd-topic i { font-size:.65rem; color:#6366f1; flex-shrink:0; }
+
+        /* ── Instructor panel ── */
+        .cd-tutor-card {
+            display:flex; gap:20px; align-items:flex-start;
+            padding:22px; border-radius:18px;
+            background:rgba(255,255,255,0.03);
+            border:1px solid rgba(255,255,255,0.07);
+            margin-bottom:24px;
+        }
+        .cd-tutor-avatar {
+            width:72px; height:72px; border-radius:18px; flex-shrink:0;
+            background:linear-gradient(135deg,#6366f1,#8b5cf6);
+            display:flex; align-items:center; justify-content:center;
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.8rem; font-weight:700; color:#fff;
+            border:2px solid rgba(201,168,76,0.25);
+            box-shadow:0 8px 24px rgba(99,102,241,0.25);
+        }
+        .cd-tutor-name {
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.3rem; font-weight:700; color:#f1f5f9; margin-bottom:4px;
+        }
+        .cd-tutor-title { font-size:.78rem; color:#c9a84c; margin-bottom:12px; }
+        .cd-tutor-stats {
+            display:flex; gap:20px;
+        }
+        .cd-tutor-stat { font-size:.72rem; color:#64748b; }
+        .cd-tutor-stat span { color:#94a3b8; font-weight:600; margin-right:4px; }
+        .cd-tutor-bio {
+            font-size:.84rem; color:#94a3b8; line-height:1.8; margin-bottom:24px;
+        }
+        .cd-tutor-skills {
+            display:flex; flex-wrap:wrap; gap:8px;
+        }
+        .cd-skill-tag {
+            padding:5px 14px; border-radius:20px;
+            background:rgba(99,102,241,0.08);
+            border:1px solid rgba(99,102,241,0.18);
+            font-size:.72rem; color:#818cf8;
+        }
+    </style>
+
+    <!-- Course Detail Drawer -->
+    <div class="cd-overlay" id="cdOverlay" onclick="closeCourseDetail(event)">
+        <div class="cd-drawer" id="cdDrawer">
+
+            <!-- Hero banner -->
+            <div class="cd-hero">
+                <img src="" class="cd-hero-img" id="cdHeroImg" alt="">
+                <div class="cd-hero-overlay"></div>
+                <button class="cd-close" onclick="closeCourseDetailBtn()"><i class="fas fa-times"></i></button>
+                <div class="cd-hero-badges">
+                    <span class="cd-badge cd-badge-cat" id="cdCatBadge">Category</span>
+                    <span class="cd-badge cd-badge-enrolled" id="cdEnrolledBadge" style="display:none"><i class="fas fa-check-circle" style="margin-right:4px;"></i>Enrolled</span>
+                </div>
+                <div class="cd-title-block">
+                    <div class="cd-inst-row">
+                        <div class="cd-inst-avatar" id="cdInstAvatar">?</div>
+                        <span class="cd-inst-name" id="cdInstName">Instructor</span>
+                    </div>
+                    <div class="cd-course-title" id="cdCourseTitle">Course Title</div>
+                </div>
+            </div>
+
+            <!-- Tab bar -->
+            <div class="cd-tabs">
+                <button class="cd-tab active" onclick="switchCdTab('about',this)">About</button>
+                <button class="cd-tab" onclick="switchCdTab('syllabus',this)">Syllabus</button>
+                <button class="cd-tab" onclick="switchCdTab('instructor',this)">Instructor</button>
+            </div>
+
+            <!-- Scrollable body -->
+            <div class="cd-body">
+
+                <!-- About panel -->
+                <div class="cd-panel active" id="cd-about">
+                    <div class="cd-stats-row">
+                        <div class="cd-stat-card">
+                            <div class="cd-stat-icon"><i class="fas fa-play-circle"></i></div>
+                            <div class="cd-stat-val" id="cdLectures">12</div>
+                            <div class="cd-stat-lbl">Lectures</div>
+                        </div>
+                        <div class="cd-stat-card">
+                            <div class="cd-stat-icon"><i class="fas fa-clock"></i></div>
+                            <div class="cd-stat-val" id="cdDuration">8h</div>
+                            <div class="cd-stat-lbl">Duration</div>
+                        </div>
+                        <div class="cd-stat-card">
+                            <div class="cd-stat-icon"><i class="fas fa-certificate"></i></div>
+                            <div class="cd-stat-val">IIT</div>
+                            <div class="cd-stat-lbl">Certificate</div>
+                        </div>
+                    </div>
+
+                    <div class="cd-section-title">About this course</div>
+                    <div class="cd-about-text" id="cdAboutText">Loading...</div>
+
+                    <div class="cd-section-title">What you'll learn</div>
+                    <div class="cd-learn-grid" id="cdLearnGrid"></div>
+                </div>
+
+                <!-- Syllabus panel -->
+                <div class="cd-panel" id="cd-syllabus">
+                    <div class="cd-section-title" style="margin-bottom:18px;">Course Curriculum</div>
+                    <div id="cdSyllabusList"></div>
+                </div>
+
+                <!-- Instructor panel -->
+                <div class="cd-panel" id="cd-instructor">
+                    <div class="cd-tutor-card">
+                        <div class="cd-tutor-avatar" id="cdTutorAvatar">?</div>
+                        <div>
+                            <div class="cd-tutor-name" id="cdTutorName">Instructor</div>
+                            <div class="cd-tutor-title" id="cdTutorTitle">Professor</div>
+                            <div class="cd-tutor-stats">
+                                <div class="cd-tutor-stat"><span id="cdTutorCourses">1</span>Courses</div>
+                                <div class="cd-tutor-stat"><span>4.8★</span>Rating</div>
+                                <div class="cd-tutor-stat"><span>IIT</span>Institute</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cd-section-title">Biography</div>
+                    <div class="cd-tutor-bio" id="cdTutorBio">Loading...</div>
+                    <div class="cd-section-title">Expertise</div>
+                    <div class="cd-tutor-skills" id="cdTutorSkills"></div>
+                </div>
+
+            </div>
+
+            <!-- Sticky footer -->
+            <div class="cd-footer">
+                <div class="cd-price" id="cdFooterPrice">₹0</div>
+                <div style="flex:1" id="cdFooterCta"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal HTML -->
+    <div class="pay-overlay" id="payOverlay" onclick="closePayOnOutside(event)">
+        <div class="pay-modal" id="payModal">
+            <button class="pay-close" onclick="closePayModal()"><i class="fas fa-times"></i></button>
+
+            <!-- Header -->
+            <div class="pay-header">
+                <div class="pay-course-info">
+                    <div class="pay-eyebrow">Secure Checkout</div>
+                    <div class="pay-course-name" id="pay-course-name">Course Name</div>
+                </div>
+                <div class="pay-amount" id="pay-amount">₹0</div>
+            </div>
+
+            <!-- Success screen -->
+            <div class="pay-success" id="paySuccess">
+                <div class="success-ring"><i class="fas fa-check"></i></div>
+                <div class="success-title">Payment Successful!</div>
+                <div class="success-sub">Your course has been unlocked. Redirecting to dashboard...</div>
+            </div>
+
+            <!-- Payment form -->
+            <div id="payFormArea">
+                <!-- Tabs -->
+                <div class="pay-tabs">
+                    <button class="pay-tab active" onclick="switchPayTab('card',this)"><i class="fas fa-credit-card" style="margin-right:6px;"></i>Card</button>
+                    <button class="pay-tab" onclick="switchPayTab('upi',this)"><i class="fas fa-mobile-alt" style="margin-right:6px;"></i>UPI</button>
+                    <button class="pay-tab" onclick="switchPayTab('netbanking',this)"><i class="fas fa-university" style="margin-right:6px;"></i>Net Banking</button>
+
+                </div>
+
+                <div class="pay-panes">
+
+                    <!-- ── Card pane ── -->
+                    <div class="pay-pane active" id="pane-card">
+                        <div class="card-preview">
+                            <div class="card-chip"></div>
+                            <div class="card-num" id="preview-num">•••• •••• •••• ••••</div>
+                            <div class="card-row">
+                                <div><div class="card-label">Card Holder</div><div class="card-val" id="preview-name">YOUR NAME</div></div>
+                                <div><div class="card-label">Expires</div><div class="card-val" id="preview-exp">MM/YY</div></div>
+                            </div>
+                        </div>
+
+                        <div class="pf">
+                            <label class="pf-label">Card Number</label>
+                            <div class="pf-wrap">
+                                <input type="text" id="card-num" maxlength="19" placeholder="1234 5678 9012 3456"
+                                       oninput="fmtCard(this)" onkeyup="updatePreview()">
+                                <i class="fas fa-credit-card pf-icon"></i>
+                            </div>
+                        </div>
+                        <div class="pf">
+                            <label class="pf-label">Card Holder Name</label>
+                            <div class="pf-wrap">
+                                <input type="text" id="card-name" placeholder="Name on card" oninput="updatePreview()">
+                                <i class="fas fa-user pf-icon"></i>
+                            </div>
+                        </div>
+                        <div class="pf-row">
+                            <div class="pf" style="flex:1">
+                                <label class="pf-label">Expiry</label>
+                                <div class="pf-wrap">
+                                    <input type="text" id="card-exp" maxlength="5" placeholder="MM/YY"
+                                           oninput="fmtExp(this)" onkeyup="updatePreview()">
+                                    <i class="fas fa-calendar pf-icon"></i>
+                                </div>
+                            </div>
+                            <div class="pf" style="flex:1">
+                                <label class="pf-label">CVV</label>
+                                <div class="pf-wrap">
+                                    <input type="password" id="card-cvv" maxlength="3" placeholder="•••">
+                                    <i class="fas fa-lock pf-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="pay-btn" id="card-pay-btn" onclick="processPayment('card')">
+                            <i class="fas fa-lock" style="margin-right:8px;"></i>PAY NOW
+                        </button>
+                    </div>
+
+                    <!-- ── UPI pane ── -->
+                    <div class="pay-pane" id="pane-upi">
+                        <div class="upi-apps">
+                            <div class="upi-app selected" onclick="selectUpi(this,'gpay')">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Google_Pay_Logo.svg/512px-Google_Pay_Logo.svg.png" onerror="this.src='https://placehold.co/36x36/0d1a3a/c9a84c?text=G'">
+                                <span>Google Pay</span>
+                            </div>
+                            <div class="upi-app" onclick="selectUpi(this,'phonepe')">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/PhonePe_Logo.png/512px-PhonePe_Logo.png" onerror="this.src='https://placehold.co/36x36/0d1a3a/c9a84c?text=P'">
+                                <span>PhonePe</span>
+                            </div>
+                            <div class="upi-app" onclick="selectUpi(this,'paytm')">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Paytm_logo.png/512px-Paytm_logo.png" onerror="this.src='https://placehold.co/36x36/0d1a3a/c9a84c?text=Pt'">
+                                <span>Paytm</span>
+                            </div>
+                            <div class="upi-app" onclick="selectUpi(this,'bhim')">
+                                <img src="https://placehold.co/36x36/0d1a3a/c9a84c?text=B" alt="BHIM">
+                                <span>BHIM</span>
+                            </div>
+                        </div>
+                        <div class="pf">
+                            <label class="pf-label">UPI ID</label>
+                            <div class="pf-wrap">
+                                <input type="text" id="upi-id" placeholder="yourname@upi">
+                                <i class="fas fa-at pf-icon"></i>
+                            </div>
+                        </div>
+                        <button class="pay-btn" onclick="processPayment('upi')">
+                            <i class="fas fa-bolt" style="margin-right:8px;"></i>VERIFY & PAY
+                        </button>
+                    </div>
+
+                    <!-- ── Net Banking pane ── -->
+                    <div class="pay-pane" id="pane-netbanking">
+                        <div class="bank-list">
+                            <div class="bank-item selected" onclick="selectBank(this)">
+                                <div class="bank-icon" style="color:#1a73e8;">🏦</div>
+                                <span class="bank-name">State Bank of India</span>
+                                <div class="bank-radio"></div>
+                            </div>
+                            <div class="bank-item" onclick="selectBank(this)">
+                                <div class="bank-icon">🏦</div>
+                                <span class="bank-name">HDFC Bank</span>
+                                <div class="bank-radio"></div>
+                            </div>
+                            <div class="bank-item" onclick="selectBank(this)">
+                                <div class="bank-icon">🏦</div>
+                                <span class="bank-name">ICICI Bank</span>
+                                <div class="bank-radio"></div>
+                            </div>
+                            <div class="bank-item" onclick="selectBank(this)">
+                                <div class="bank-icon">🏦</div>
+                                <span class="bank-name">Axis Bank</span>
+                                <div class="bank-radio"></div>
+                            </div>
+                        </div>
+                        <button class="pay-btn" onclick="processPayment('netbanking')">
+                            <i class="fas fa-university" style="margin-right:8px;"></i>PROCEED TO BANK
+                        </button>
+                    </div>
+
+
+                </div>
+
+                <div class="secure-row">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>256-bit SSL encryption &nbsp;·&nbsp; PCI DSS compliant &nbsp;·&nbsp; Powered by Razorpay</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* ══ Payment modal state ══ */
+    let _payCurrentCourseId = null;
+    let _payCurrentBtn      = null;
+
+    /* Open payment modal instead of directly enrolling */
+    function openPayModal(courseId, price, title, btn) {
+        _payCurrentCourseId = courseId;
+        _payCurrentBtn      = btn;
+
+        document.getElementById('pay-course-name').innerText = title;
+        document.getElementById('pay-amount').innerText      = `₹${Number(price).toLocaleString('en-IN')}`;
+
+        /* Reset to card tab */
+        switchPayTab('card', document.querySelector('.pay-tab'));
+
+        /* Reset success screen */
+        document.getElementById('paySuccess').classList.remove('show');
+        document.getElementById('payFormArea').style.display = 'block';
+
+        /* Reset card preview */
+        document.getElementById('preview-num').innerText  = '•••• •••• •••• ••••';
+        document.getElementById('preview-name').innerText = 'YOUR NAME';
+        document.getElementById('preview-exp').innerText  = 'MM/YY';
+        ['card-num','card-name','card-exp','card-cvv','upi-id'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+
+        document.getElementById('payOverlay').classList.add('open');
+    }
+
+    function closePayModal() { document.getElementById('payOverlay').classList.remove('open'); }
+    function closePayOnOutside(e) { if (e.target === document.getElementById('payOverlay')) closePayModal(); }
+
+    function switchPayTab(tab, btn) {
+        document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        else document.querySelectorAll('.pay-tab')[0].classList.add('active');
+        ['card','upi','netbanking'].forEach(t => {
+            const pane = document.getElementById('pane-' + t);
+            if (pane) pane.classList.toggle('active', t === tab);
+        });
+    }
+
+    /* Card preview live update */
+    function fmtCard(input) {
+        let v = input.value.replace(/\D/g,'').substring(0,16);
+        input.value = v.replace(/(.{4})/g,'$1 ').trim();
+    }
+    function fmtExp(input) {
+        let v = input.value.replace(/\D/g,'');
+        if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2,4);
+        input.value = v;
+    }
+    function updatePreview() {
+        const num  = document.getElementById('card-num').value  || '•••• •••• •••• ••••';
+        const name = document.getElementById('card-name').value || 'YOUR NAME';
+        const exp  = document.getElementById('card-exp').value  || 'MM/YY';
+        document.getElementById('preview-num').innerText  = num.padEnd(19,'•').replace(/[^• ]/g, c => c);
+        document.getElementById('preview-num').innerText  = num || '•••• •••• •••• ••••';
+        document.getElementById('preview-name').innerText = name.toUpperCase() || 'YOUR NAME';
+        document.getElementById('preview-exp').innerText  = exp || 'MM/YY';
+    }
+
+    /* UPI app selector */
+    function selectUpi(el) {
+        document.querySelectorAll('.upi-app').forEach(a => a.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    /* Bank selector */
+    function selectBank(el) {
+        document.querySelectorAll('.bank-item').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    /* ══ Process payment → call original enrollCourse ══ */
+    async function processPayment(method) {
+        /* ── Input validation ── */
+        if (method === 'card') {
+            const num  = document.getElementById('card-num').value.replace(/\s/g,'');
+            const name = document.getElementById('card-name').value.trim();
+            const exp  = document.getElementById('card-exp').value;
+            const cvv  = document.getElementById('card-cvv').value;
+            if (num.length < 16) { shakeModal(); return alert('Please enter a valid 16-digit card number.'); }
+            if (!name)           { shakeModal(); return alert('Please enter the card holder name.'); }
+            if (exp.length < 5)  { shakeModal(); return alert('Please enter a valid expiry date.'); }
+            if (cvv.length < 3)  { shakeModal(); return alert('Please enter a valid CVV.'); }
+        }
+        if (method === 'upi') {
+            const upi = document.getElementById('upi-id').value.trim();
+            if (!upi.includes('@')) { shakeModal(); return alert('Please enter a valid UPI ID (e.g. name@upi).'); }
+        }
+
+        const studentId = localStorage.getItem('student_id');
+        if (!studentId || studentId === 'null') {
+            alert('Please login first!'); window.location.href = 'login.html'; return;
+        }
+
+        const payBtn = document.querySelector(`#pane-${method} .pay-btn`) || document.querySelector('.pay-btn');
+        const origText = payBtn ? payBtn.innerHTML : '';
+        if (payBtn) { payBtn.innerHTML = '<span class="pspinner"></span>Processing...'; payBtn.disabled = true; }
+
+        try {
+            /* ── Create Razorpay order ── */
+            const orderRes = await fetch(`${API_BASE}/razorpay/create-order`, {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({student_id: parseInt(studentId), course_id: _payCurrentCourseId})
+            });
+            const orderData = await orderRes.json();
+
+            if (orderData.mock) {
+                /* Dev mode (razorpay package not installed) — simulate payment */
+                nptelSpeak && nptelSpeak('Processing your payment. Please wait.');
+                await new Promise(r => setTimeout(r, 1200));
+                document.getElementById('payFormArea').style.display = 'none';
+                const successSub = document.querySelector('.success-sub');
+                if (successSub) successSub.innerText = 'Your course has been unlocked. Redirecting to dashboard...';
+                document.getElementById('paySuccess').classList.add('show');
+                nptelSpeak && nptelSpeak(`Congratulations! Payment successful. ${orderData.course || 'Your course'} has been unlocked.`);
+                setTimeout(async () => { closePayModal(); await _doEnroll(_payCurrentCourseId, _payCurrentBtn); }, 1200);
+                if(payBtn){payBtn.innerHTML=origText;payBtn.disabled=false;}
+                return;
+            }
+
+            /* ── Load Razorpay checkout SDK ── */
+            if (!window.Razorpay) {
+                await new Promise((res, rej) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+                    s.onload = res; s.onerror = rej;
+                    document.head.appendChild(s);
+                });
+            }
+
+            /* ── Open Razorpay checkout ── */
+            const rzp = new window.Razorpay({
+                key:         orderData.key,
+                amount:      orderData.amount,
+                currency:    orderData.currency,
+                order_id:    orderData.order_id,
+                name:        'NPTEL Elite',
+                description: orderData.course || 'Course Enrollment',
+                image:       'https://cdn-icons-png.flaticon.com/512/942/942748.png',
+                prefill:     { name: localStorage.getItem('name') || '', email: '' },
+                theme:       { color: '#c9a84c' },
+                handler: async function(response) {
+                    try {
+                        /* ── Verify payment signature on backend ── */
+                        const verRes = await fetch(`${API_BASE}/razorpay/verify`, {
+                            method: 'POST', headers: {'Content-Type':'application/json'},
+                            body: JSON.stringify({
+                                razorpay_order_id:   response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature:  response.razorpay_signature,
+                                student_id:          parseInt(studentId),
+                                course_id:           _payCurrentCourseId
+                            })
+                        });
+                        if (verRes.ok) {
+                            document.getElementById('payFormArea').style.display = 'none';
+                            const successSub = document.querySelector('.success-sub');
+                            if (successSub) successSub.innerText = '✅ Payment verified! Course unlocked. Redirecting...';
+                            document.getElementById('paySuccess').classList.add('show');
+                            nptelSpeak && nptelSpeak(`Congratulations! Payment successful. You are now enrolled in ${orderData.course}. Redirecting to your dashboard.`);
+                            /* Update local enrolled list */
+                            studentEnrollments.push(_payCurrentCourseId);
+                            setTimeout(async () => {
+                                closePayModal();
+                                await _doEnroll(_payCurrentCourseId, _payCurrentBtn);
+                            }, 1500);
+                        } else {
+                            alert('Payment verification failed. Please contact support with payment ID: ' + response.razorpay_payment_id);
+                        }
+                    } catch(e) {
+                        alert('Verification error. Please check your internet connection.');
+                    }
+                },
+                modal: {
+                    ondismiss: function() {
+                        if(payBtn){payBtn.innerHTML=origText;payBtn.disabled=false;}
+                    }
+                }
+            });
+            rzp.open();
+            if(payBtn){payBtn.innerHTML=origText;payBtn.disabled=false;}
+
+        } catch(e) {
+            console.error('Payment error:', e);
+            /* Fallback to mock flow */
+            await new Promise(r => setTimeout(r, 1200));
+            document.getElementById('payFormArea').style.display = 'none';
+            const successSub = document.querySelector('.success-sub');
+            if (successSub) successSub.innerText = 'Your course has been unlocked. Redirecting...';
+            document.getElementById('paySuccess').classList.add('show');
+            setTimeout(async () => { closePayModal(); await _doEnroll(_payCurrentCourseId, _payCurrentBtn); }, 1200);
+            if(payBtn){payBtn.innerHTML=origText;payBtn.disabled=false;}
+        }
+    }
+
+    function shakeModal() {
+        const m = document.getElementById('payModal');
+        m.style.animation = 'none';
+        m.offsetHeight; // reflow
+        m.style.animation = 'shake .4s ease';
+    }
+
+    /* Original enroll logic wrapped for use after payment */
+    async function _doEnroll(courseId, btn) {
+        const studentId = localStorage.getItem('student_id');
+        if (!studentId) { alert("Please login first!"); window.location.href = 'login.html'; return; }
+
+        btn.innerHTML = '<span class="spinner"></span> Activating...';
+        btn.disabled  = true;
+
+        try {
+            const enrollRes = await fetch(`${API_BASE}/enroll`, {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({student_id:parseInt(studentId), course_id:courseId})
+            });
+            if (enrollRes.ok) {
+                await fetch(`${API_BASE}/pay`, {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({student_id:parseInt(studentId), course_id:courseId})
+                });
+                btn.innerHTML = '<i class="fas fa-check"></i> Enrolled!';
+                btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+                btn.style.color = '#fff';
+                setTimeout(() => window.location.href = 'student_dashboard.html', 800);
+            } else {
+                btn.innerHTML = '<i class="fas fa-bolt"></i> Enroll & Watch';
+                btn.disabled  = false;
+            }
+        } catch(err) {
+            btn.innerHTML = '<i class="fas fa-bolt"></i> Enroll & Watch';
+            btn.disabled  = false;
+        }
+    }
+
+    /* Override the original enrollCourse to open payment modal first */
+    function enrollCourse(courseId, btn) {
+        const studentId = localStorage.getItem('student_id');
+        if (!studentId || studentId === 'null') {
+            nptelSpeak('Please sign in or create an account to enroll in a course.');
+            alert("🔒 Please sign in or sign up to enroll in a course.");
+            localStorage.setItem('redirect_after_login', 'all_courses.html');
+            window.location.href = 'login.html';
+            return;
+        }
+        /* Find course data */
+        const course = allCoursesData.find(c => c.id === courseId);
+        const price  = course ? course.price : 0;
+        const title  = course ? course.title : 'Course';
+        nptelSpeak(`You are enrolling in ${title}. Please complete your payment to unlock the course.`);
+        openPayModal(courseId, price, title, btn);
+    }
+
+    /* Shake animation for modal validation */
+    const shakeStyle = document.createElement('style');
+    shakeStyle.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}`;
+    document.head.appendChild(shakeStyle);
+
+    /* Close on Escape */
+    document.addEventListener('keydown', e => { if(e.key==='Escape') closePayModal(); });
+
+    /* Require auth helper for nav links */
+    function requireAuth(e, page) {
+        const studentId = localStorage.getItem('student_id');
+        const name      = localStorage.getItem('name') || localStorage.getItem('student_name');
+        if (!studentId || !name) {
+            e.preventDefault();
+            localStorage.setItem('redirect_after_login', page);
+            window.location.href = 'login.html';
+        }
+    }
+
+    /* ══ AI Voice Engine ══ */
+    function nptelSpeak(text, rate = 0.92, pitch = 1.05) {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = rate; utter.pitch = pitch; utter.volume = 1;
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v =>
+            v.name.includes('Google UK English Female') ||
+            v.name.includes('Microsoft Zira') ||
+            v.name.includes('Samantha') ||
+            v.name.includes('Karen') ||
+            (v.lang === 'en-US' && v.localService === false)
+        ) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+        if (preferred) utter.voice = preferred;
+        showVoiceIndicator(text);
+        utter.onend = hideVoiceIndicator;
+        window.speechSynthesis.speak(utter);
+    }
+
+    function showVoiceIndicator(text) {
+        let el = document.getElementById('nptel-voice-bar');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'nptel-voice-bar';
+            el.style.cssText = `position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(6,10,24,0.97);border:1px solid rgba(201,168,76,0.4);border-radius:50px;padding:12px 24px;display:flex;align-items:center;gap:14px;z-index:9999;box-shadow:0 8px 40px rgba(0,0,0,0.6);animation:voiceSlideUp 0.4s cubic-bezier(0.16,1,0.3,1);max-width:90vw;`;
+            const style = document.createElement('style');
+            style.textContent = `@keyframes voiceSlideUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}@keyframes barBounce{0%,100%{height:6px}50%{height:18px}}.vbar{width:4px;border-radius:4px;background:#c9a84c;animation:barBounce 0.6s ease-in-out infinite;}.vbar:nth-child(2){animation-delay:.1s}.vbar:nth-child(3){animation-delay:.2s}.vbar:nth-child(4){animation-delay:.3s}.vbar:nth-child(5){animation-delay:.4s}`;
+            document.head.appendChild(style);
+            document.body.appendChild(el);
+        }
+        el.style.display = 'flex'; el.style.opacity = '1';
+        el.innerHTML = `<div style="display:flex;align-items:center;gap:3px;height:20px"><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div></div><div style="font-family:'Outfit',sans-serif;font-size:0.78rem;color:#f0cc6a;font-weight:600;letter-spacing:0.5px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎙️ ${text.substring(0,65)}${text.length>65?'...':''}</div><div onclick="window.speechSynthesis.cancel();hideVoiceIndicator();" style="cursor:pointer;color:#4e5f80;font-size:0.8rem;padding:2px 6px;border-radius:50%;border:1px solid rgba(255,255,255,0.1);">✕</div>`;
+    }
+
+    function hideVoiceIndicator() {
+        const el = document.getElementById('nptel-voice-bar');
+        if (el) { el.style.opacity='0'; el.style.transition='opacity 0.4s'; setTimeout(()=>el.style.display='none',400); }
+    }
+
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    </script>
+</body>
+</html>

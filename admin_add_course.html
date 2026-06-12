@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Master Course | NPTEL Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold:        #c9a84c;
+            --gold-bright: #f0cc6a;
+            --gold-dim:    rgba(201,168,76,0.1);
+            --gold-glow:   rgba(201,168,76,0.25);
+            --violet:      #7c3aed;
+            --bg:          #02040d;
+            --card:        rgba(6,11,26,0.97);
+            --text:        #eef2ff;
+            --muted:       #4e5f80;
+            --border:      rgba(255,255,255,0.055);
+            --success:     #10b981;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 52px 20px 80px;
+            overflow-x: hidden;
+        }
+
+        /* ══ Canvas ══ */
+        canvas#bg { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+        /* ══ Blobs ══ */
+        .blob { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; animation:bm linear infinite; }
+        .b1 { width:700px;height:700px;top:-220px;left:-180px;background:rgba(124,58,237,0.1);animation-duration:26s; }
+        .b2 { width:600px;height:600px;bottom:-180px;right:-140px;background:rgba(201,168,76,0.08);animation-duration:32s;animation-direction:reverse; }
+        .b3 { width:350px;height:350px;top:35%;left:50%;background:rgba(124,58,237,0.055);animation-duration:18s;animation-delay:5s; }
+        @keyframes bm{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(45px,-55px) scale(1.07)}66%{transform:translate(-30px,30px) scale(0.93)}}
+
+        /* ══ Particles ══ */
+        .pts{position:fixed;inset:0;z-index:0;pointer-events:none;}
+        .pt{position:absolute;border-radius:50%;opacity:0;animation:pd linear infinite;}
+        @keyframes pd{0%{transform:translateY(105vh);opacity:0}8%{opacity:.6}92%{opacity:.2}100%{transform:translateY(-80px) translateX(40px);opacity:0}}
+
+        /* ══ Page wrapper ══ */
+        .wrapper { position:relative; z-index:10; width:100%; max-width:980px; }
+
+        /* ══ Back link ══ */
+        .back-link {
+            display:inline-flex; align-items:center; gap:9px;
+            color:var(--muted); font-size:0.78rem; font-weight:500;
+            letter-spacing:1px; text-decoration:none; margin-bottom:28px;
+            transition:color .25s; text-transform:uppercase;
+            animation: fadeUp .6s cubic-bezier(.16,1,.3,1) both;
+        }
+        .back-link:hover { color:var(--gold-bright); }
+        .back-link i { transition:transform .25s; }
+        .back-link:hover i { transform:translateX(-4px); }
+
+        /* ══ Page header ══ */
+        .page-head {
+            margin-bottom:36px;
+            animation: fadeUp .7s cubic-bezier(.16,1,.3,1) .05s both;
+        }
+        .head-badge {
+            display:inline-flex; align-items:center; gap:9px;
+            background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.18);
+            border-radius:30px; padding:6px 16px; margin-bottom:16px;
+        }
+        .badge-pulse { width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 2s ease-in-out infinite; }
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+        .badge-text { font-size:0.62rem;font-weight:600;letter-spacing:3px;color:var(--gold);text-transform:uppercase; }
+        .page-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:3.4rem; font-weight:700; color:var(--text);
+            line-height:1.05; letter-spacing:-.5px;
+        }
+        .page-title em { font-style:italic; color:var(--gold-bright); }
+        .page-sub { color:var(--muted); font-size:.85rem; margin-top:8px; }
+
+        @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ══ Main form card ══ */
+        .form-card {
+            background: var(--card);
+            border-radius: 36px;
+            border: 1px solid var(--border);
+            padding: 0;
+            overflow: hidden;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform .08s linear, box-shadow .3s ease;
+            box-shadow:
+                0 0 0 1px rgba(201,168,76,0.07),
+                0 50px 100px rgba(0,0,0,0.75),
+                0 0 80px rgba(124,58,237,0.05);
+            animation: cardEntry .9s cubic-bezier(.16,1,.3,1) .15s both;
+        }
+        @keyframes cardEntry { from{opacity:0;transform:translateY(45px) rotateX(8deg)}to{opacity:1;transform:translateY(0) rotateX(0)} }
+
+        /* Gold shimmer line on top */
+        .form-card::before {
+            content:''; position:absolute; top:0; left:5%; right:5%; height:1px;
+            background:linear-gradient(90deg,transparent,var(--gold),transparent);
+            z-index:2;
+        }
+
+        /* ══ Card inner layout: sidebar + form ══ */
+        .card-inner { display:flex; }
+
+        /* ── Left decorative sidebar ── */
+        .card-sidebar {
+            width:220px; flex-shrink:0;
+            background:
+                linear-gradient(160deg, rgba(201,168,76,.18) 0%, rgba(6,11,26,.9) 45%, rgba(124,58,237,.15) 100%),
+                url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=800') center/cover;
+            padding: 50px 28px;
+            display:flex; flex-direction:column; justify-content:space-between;
+            position:relative; overflow:hidden;
+            border-right: 1px solid rgba(201,168,76,.1);
+        }
+        .card-sidebar::before {
+            content:''; position:absolute; inset:0;
+            background:linear-gradient(160deg, rgba(201,168,76,.22) 0%, rgba(2,4,13,.75) 55%, rgba(124,58,237,.2) 100%);
+        }
+        /* Sheen sweep */
+        .card-sidebar::after {
+            content:''; position:absolute; top:0; left:-80%;
+            width:50%; height:100%;
+            background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.06) 50%,transparent 62%);
+            animation:sheen 7s ease-in-out 2s infinite;
+        }
+        @keyframes sheen{0%,100%{left:-80%}50%{left:160%}}
+
+        .sb-top,.sb-bot { position:relative; z-index:2; }
+        .sb-logo {
+            width:44px;height:44px;border-radius:12px;
+            background:linear-gradient(135deg,#c9a84c,#7c5a0a);
+            display:flex;align-items:center;justify-content:center;
+            box-shadow:0 8px 24px rgba(201,168,76,.45);
+            margin-bottom:28px;
+            animation:gemPulse 3.5s ease-in-out infinite;
+        }
+        @keyframes gemPulse{0%,100%{box-shadow:0 8px 24px rgba(201,168,76,.45)}50%{box-shadow:0 10px 40px rgba(201,168,76,.8)}}
+        .sb-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.7rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:14px;
+        }
+        .sb-title span{color:var(--gold-bright);display:block;font-style:italic;}
+        .sb-desc{color:rgba(255,255,255,.42);font-size:.77rem;line-height:1.75;}
+        .sb-steps{display:flex;flex-direction:column;gap:10px;}
+        .sb-step{display:flex;align-items:center;gap:10px;}
+        .step-num{
+            width:24px;height:24px;border-radius:50%;flex-shrink:0;
+            background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.25);
+            display:flex;align-items:center;justify-content:center;
+            font-size:.65rem;font-weight:700;color:var(--gold);
+        }
+        .step-txt{font-size:.73rem;color:rgba(255,255,255,.4);line-height:1.35;}
+
+        /* ── Right form area ── */
+        .card-form { flex:1; padding:48px 52px 44px; overflow:hidden; }
+
+        /* ══ Section blocks ══ */
+        .sec { margin-bottom:36px; }
+        .sec-head {
+            display:flex; align-items:center; gap:12px;
+            margin-bottom:20px; padding-bottom:14px;
+            border-bottom:1px solid rgba(255,255,255,0.05);
+        }
+        .sec-icon {
+            width:36px;height:36px;border-radius:10px;
+            background:var(--gold-dim); border:1px solid rgba(201,168,76,.18);
+            display:flex;align-items:center;justify-content:center;
+            font-size:.76rem;color:var(--gold);flex-shrink:0;
+            transition:all .3s;
+        }
+        .sec:hover .sec-icon { background:rgba(201,168,76,.18); box-shadow:0 0 20px rgba(201,168,76,.15); }
+        .sec-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.2rem;font-weight:600;color:var(--text);
+        }
+        .sec-title em{font-style:italic;color:var(--gold-bright);}
+
+        /* ══ Grid ══ */
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+        .full{grid-column:span 2;}
+
+        /* ══ Fields ══ */
+        .field{display:flex;flex-direction:column;gap:7px;}
+        .field-lbl{
+            font-size:.63rem;font-weight:600;letter-spacing:2.5px;
+            color:var(--muted);text-transform:uppercase;
+        }
+        .fw{position:relative;transition:transform .25s ease;}
+        .fw:hover{transform:translateY(-2px);}
+        .fi{
+            position:absolute;left:15px;top:50%;transform:translateY(-50%);
+            color:var(--muted);font-size:.77rem;z-index:2;
+            pointer-events:none;transition:color .3s,transform .3s;
+        }
+        .fi-ta{top:16px;transform:none;}
+        .fw:focus-within .fi{color:var(--gold);transform:translateY(-50%) scale(1.1);}
+        .fw:focus-within .fi-ta{transform:scale(1.1);}
+
+        input,textarea,select{
+            width:100%;padding:13px 16px 13px 42px;
+            background:rgba(255,255,255,.032);
+            border:1px solid rgba(255,255,255,.07);
+            border-radius:13px;color:var(--text);
+            font-family:'Outfit',sans-serif;font-size:.87rem;
+            outline:none;transition:all .3s;-webkit-appearance:none;
+        }
+        input::placeholder,textarea::placeholder{color:rgba(78,95,128,.55);}
+        input:focus,textarea:focus,select:focus{
+            background:rgba(201,168,76,.045);
+            border-color:rgba(201,168,76,.5);
+            box-shadow:0 0 0 3px rgba(201,168,76,.09), 0 4px 20px rgba(201,168,76,.06);
+            transform:translateY(-1px);
+        }
+        textarea{resize:vertical;min-height:78px;padding-top:13px;line-height:1.6;}
+        select{cursor:pointer;}
+        select option{background:#060b1a;color:var(--text);}
+
+        /* Custom select arrow */
+        .sel-wrap::after{
+            content:'\f078';font-family:'Font Awesome 6 Free';font-weight:900;
+            position:absolute;right:15px;top:50%;transform:translateY(-50%);
+            color:var(--muted);font-size:.68rem;pointer-events:none;transition:color .3s;
+        }
+        .sel-wrap:focus-within::after{color:var(--gold);}
+
+        /* ══ Divider ══ */
+        .divider{border:none;border-top:1px solid var(--border);margin:0 0 28px;}
+
+        /* ══ Buttons ══ */
+        .btn-row{
+            display:flex;gap:14px;padding-top:28px;
+            border-top:1px solid rgba(255,255,255,.05);
+        }
+        .btn{
+            padding:15px 26px;border-radius:14px;border:none;
+            font-family:'Outfit',sans-serif;font-weight:600;
+            font-size:.82rem;letter-spacing:1.5px;text-transform:uppercase;
+            display:flex;align-items:center;justify-content:center;gap:10px;
+            text-decoration:none;position:relative;overflow:hidden;
+            cursor:pointer;transition:all .35s;
+        }
+        .btn::before{
+            content:'';position:absolute;inset:0;
+            background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.14) 50%,transparent 62%);
+            left:-100%;transition:left .5s;
+        }
+        .btn:hover::before{left:100%;}
+
+        .btn-publish{
+            flex:2.5;
+            background:linear-gradient(135deg,#c9a84c 0%,#8a6010 100%);
+            color:#05080f;
+            box-shadow:0 8px 28px rgba(201,168,76,.28),0 1px 0 rgba(255,255,255,.1) inset;
+        }
+        .btn-publish:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(201,168,76,.45);}
+        .btn-publish:active{transform:translateY(0);}
+        .btn-publish:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+        .btn-back{
+            flex:1;
+            background:rgba(255,255,255,.035);
+            border:1px solid rgba(255,255,255,.08);
+            color:var(--text);
+        }
+        .btn-back:hover{background:rgba(255,255,255,.065);border-color:rgba(201,168,76,.25);color:var(--gold-bright);transform:translateY(-3px);}
+
+        /* ══ Floating corner rings ══ */
+        .ring{position:absolute;border-radius:50%;pointer-events:none;animation:ringFloat ease-in-out infinite;}
+        .ring-1{width:200px;height:200px;bottom:-80px;right:-80px;border:1px solid rgba(201,168,76,.07);animation-duration:9s;}
+        .ring-2{width:120px;height:120px;bottom:-50px;right:-50px;border:1px solid rgba(201,168,76,.12);animation-duration:7s;animation-delay:1s;}
+        .ring-3{width:70px; height:70px; top:-28px;left:-28px;border:1px solid rgba(124,58,237,.1);animation-duration:11s;animation-delay:2s;}
+        @keyframes ringFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(10deg)}}
+
+        /* ══ Spinner ══ */
+        .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(5,8,15,.3);border-top-color:#05080f;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        /* ══ Field stagger ══ */
+        .field{animation:fieldIn .55s cubic-bezier(.16,1,.3,1) both;}
+        .f1{animation-delay:.08s} .f2{animation-delay:.15s} .f3{animation-delay:.22s}
+        .f4{animation-delay:.29s} .f5{animation-delay:.36s} .f6{animation-delay:.43s}
+        .f7{animation-delay:.50s} .f8{animation-delay:.57s}
+        @keyframes fieldIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+        ::-webkit-scrollbar{width:4px;}
+        ::-webkit-scrollbar-thumb{background:rgba(201,168,76,.3);border-radius:10px;}
+    </style>
+</head>
+<body>
+
+    <canvas id="bg"></canvas>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="pts" id="pts"></div>
+
+    <div class="wrapper">
+
+        <!-- Back link -->
+        <a href="admin_dashboard.html" class="back-link">
+            <i class="fas fa-chevron-left"></i> Back to Dashboard
+        </a>
+
+        <!-- Page header -->
+        <div class="page-head">
+            <div class="head-badge">
+                <div class="badge-pulse"></div>
+                <span class="badge-text">Executive Console</span>
+            </div>
+            <h1 class="page-title">Publish <em>New</em><br>Course</h1>
+            <p class="page-sub">Add a new masterclass to the NPTEL Elite catalog</p>
+        </div>
+
+        <!-- Form card -->
+        <div class="form-card" id="formCard">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+
+            <div class="card-inner">
+
+                <!-- Decorative sidebar -->
+                <div class="card-sidebar">
+                    <div class="sb-top">
+                        <div class="sb-logo">
+                            <i class="fas fa-crown" style="color:#05080f;font-size:.95rem;"></i>
+                        </div>
+                        <div class="sb-title">Course<span>Builder</span></div>
+                        <p class="sb-desc">Fill in the details to publish a new masterclass to the elite catalog.</p>
+                    </div>
+                    <div class="sb-bot">
+                        <div class="sb-steps">
+                            <div class="sb-step"><div class="step-num">1</div><div class="step-txt">Course identity & instructor</div></div>
+                            <div class="sb-step"><div class="step-num">2</div><div class="step-txt">Pricing & cover media</div></div>
+                            <div class="sb-step"><div class="step-num">3</div><div class="step-txt">Syllabus & description</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="card-form">
+                    <form id="addCourseForm">
+
+                        <!-- Section 1 -->
+                        <div class="sec">
+                            <div class="sec-head">
+                                <div class="sec-icon"><i class="fas fa-book-open"></i></div>
+                                <span class="sec-title">Course <em>Identity</em></span>
+                            </div>
+                            <div class="grid">
+                                <div class="field full f1">
+                                    <label class="field-lbl">Course Title</label>
+                                    <div class="fw">
+                                        <input type="text" id="title" placeholder="e.g. Masterclass in Quantum Cryptography" required>
+                                        <i class="fas fa-heading fi"></i>
+                                    </div>
+                                </div>
+                                <div class="field f2">
+                                    <label class="field-lbl">Lead Instructor</label>
+                                    <div class="fw">
+                                        <input type="text" id="instructor" placeholder="Dr. Robert Oppenheimer" required>
+                                        <i class="fas fa-user-tie fi"></i>
+                                    </div>
+                                </div>
+                                <div class="field f3">
+                                    <label class="field-lbl">Department</label>
+                                    <div class="fw sel-wrap">
+                                        <select id="category">
+                                            <option value="Programming">Programming</option>
+                                            <option value="Data Science">Data Science</option>
+                                            <option value="Management">Management</option>
+                                            <option value="Engineering">Engineering</option>
+                                            <option value="Artificial Intelligence">AI & ML</option>
+                                        </select>
+                                        <i class="fas fa-layer-group fi"></i>
+                                    </div>
+                                </div>
+                                <div class="field full f4">
+                                    <label class="field-lbl">Instructor Bio</label>
+                                    <div class="fw">
+                                        <textarea id="tutor_bio" rows="2" placeholder="Experience, qualifications, and industry expertise..."></textarea>
+                                        <i class="fas fa-id-card fi fi-ta"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2 -->
+                        <div class="sec">
+                            <div class="sec-head">
+                                <div class="sec-icon"><i class="fas fa-gem"></i></div>
+                                <span class="sec-title"><em>Pricing</em> & Media</span>
+                            </div>
+                            <div class="grid">
+                                <div class="field f5">
+                                    <label class="field-lbl">Premium Price (₹)</label>
+                                    <div class="fw">
+                                        <input type="number" id="price" placeholder="4999" required>
+                                        <i class="fas fa-tags fi"></i>
+                                    </div>
+                                </div>
+                                <div class="field f6">
+                                    <label class="field-lbl">Cover Image URL</label>
+                                    <div class="fw">
+                                        <input type="text" id="img" placeholder="https://image-source.com/cover.jpg">
+                                        <i class="fas fa-image fi"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3 -->
+                        <div class="sec">
+                            <div class="sec-head">
+                                <div class="sec-icon"><i class="fas fa-list-ol"></i></div>
+                                <span class="sec-title">Course <em>Curriculum</em></span>
+                            </div>
+                            <div class="grid">
+                                <div class="field full f7">
+                                    <label class="field-lbl">Weekly Syllabus</label>
+                                    <div class="fw">
+                                        <textarea id="syllabus" rows="3" placeholder="Week 1: Introduction... Week 2: Deep Dive..."></textarea>
+                                        <i class="fas fa-list-ol fi fi-ta"></i>
+                                    </div>
+                                </div>
+                                <div class="field full f8">
+                                    <label class="field-lbl">Detailed Description</label>
+                                    <div class="fw">
+                                        <textarea id="description" rows="4" placeholder="Comprehensive details about the course objectives and learning outcomes..."></textarea>
+                                        <i class="fas fa-info-circle fi fi-ta"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="btn-row">
+                            <a href="admin_dashboard.html" class="btn btn-back">
+                                <i class="fas fa-chevron-left"></i> Back
+                            </a>
+                            <button type="submit" class="btn btn-publish" id="submitBtn">
+                                <i class="fas fa-upload"></i> Publish to Catalog
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* ══ Starfield + grid canvas ══ */
+    (function(){
+        const c=document.getElementById('bg'),ctx=c.getContext('2d');
+        let stars=[];
+        function resize(){c.width=innerWidth;c.height=innerHeight;}
+        resize(); window.addEventListener('resize',resize);
+        for(let i=0;i<180;i++) stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,a:Math.random(),da:(Math.random()-.5)*.005,col:Math.random()>.75?'#c9a84c':'#fff'});
+        (function draw(){
+            ctx.clearRect(0,0,c.width,c.height);
+            /* subtle grid */
+            ctx.strokeStyle='rgba(201,168,76,0.028)'; ctx.lineWidth=1;
+            const gs=55;
+            for(let x=0;x<c.width;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke();}
+            for(let y=0;y<c.height;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke();}
+            /* stars */
+            stars.forEach(s=>{
+                s.a=Math.max(.04,Math.min(.8,s.a+s.da));
+                if(s.a<=.04||s.a>=.8) s.da*=-1;
+                ctx.beginPath(); ctx.arc(s.x*c.width,s.y*c.height,s.r,0,Math.PI*2);
+                ctx.fillStyle=s.col; ctx.globalAlpha=s.a; ctx.fill();
+            });
+            ctx.globalAlpha=1; requestAnimationFrame(draw);
+        })();
+    })();
+
+    /* ══ Particles ══ */
+    const pc=document.getElementById('pts');
+    for(let i=0;i<42;i++){
+        const p=document.createElement('div'); p.className='pt';
+        p.style.cssText=`left:${Math.random()*100}%;animation-duration:${9+Math.random()*20}s;animation-delay:${Math.random()*20}s;width:${Math.random()>.7?3:2}px;height:${Math.random()>.7?3:2}px;background:${Math.random()>.5?'#c9a84c':'#7c3aed'};`;
+        pc.appendChild(p);
+    }
+
+    /* ══ 3D card tilt — tracks mouse relative to card ══ */
+    const card = document.getElementById('formCard');
+    let tx=0,ty=0,cx=0,cy=0;
+
+    card.addEventListener('mousemove', e => {
+        const r=card.getBoundingClientRect();
+        tx=((e.clientX-r.left)/r.width  -.5)*2;
+        ty=((e.clientY-r.top) /r.height -.5)*2;
+    });
+    card.addEventListener('mouseleave', () => { tx=0; ty=0; });
+
+    (function tiltRaf(){
+        cx+=(tx-cx)*.07; cy+=(ty-cy)*.07;
+        card.style.transform=`rotateY(${cx*7}deg) rotateX(${-cy*5}deg)`;
+        card.style.boxShadow=`
+            0 0 0 1px rgba(201,168,76,${.07+Math.abs(cx)*.06}),
+            ${-cx*20}px ${-cy*14}px 90px rgba(0,0,0,.75),
+            ${cx*10}px ${cy*7}px 40px rgba(201,168,76,${Math.abs(cx)*.14}),
+            0 0 80px rgba(124,58,237,.05)`;
+        requestAnimationFrame(tiltRaf);
+    })();
+
+    /* ══ Per-field hover lift ══ */
+    document.querySelectorAll('.fw').forEach(w=>{
+        w.addEventListener('mouseenter',()=>{ if(!w.querySelector(':focus')) w.style.transform='translateY(-3px) scale(1.006)'; });
+        w.addEventListener('mouseleave',()=>{ if(!w.querySelector(':focus')) w.style.transform=''; });
+        w.addEventListener('focusin', ()=>{ w.style.transform='translateY(-3px) scale(1.006)'; });
+        w.addEventListener('focusout',()=>{ w.style.transform=''; });
+    });
+
+    /* ══ Section icon hover glow ══ */
+    document.querySelectorAll('.sec').forEach(sec=>{
+        const icon=sec.querySelector('.sec-icon');
+        sec.addEventListener('mouseenter',()=>{ icon.style.boxShadow='0 0 22px rgba(201,168,76,.2)'; });
+        sec.addEventListener('mouseleave',()=>{ icon.style.boxShadow=''; });
+    });
+
+    /* ══ Original submit logic — fully preserved ══ */
+    const API_URL="http://127.0.0.1:5000/api/courses";
+
+    document.getElementById('addCourseForm').addEventListener('submit', async(e)=>{
+        e.preventDefault();
+        const btn=document.getElementById('submitBtn');
+        btn.innerHTML='<span class="spinner"></span> Processing...';
+        btn.disabled=true;
+
+        const courseData={
+            title:       document.getElementById('title').value,
+            instructor:  document.getElementById('instructor').value,
+            price:       document.getElementById('price').value,
+            category:    document.getElementById('category').value,
+            img:         document.getElementById('img').value||'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=2070&auto=format&fit=crop',
+            tutor_bio:   document.getElementById('tutor_bio').value,
+            syllabus:    document.getElementById('syllabus').value,
+            description: document.getElementById('description').value
+        };
+
+        try{
+            const response=await fetch(API_URL,{
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify(courseData)
+            });
+            if(response.ok){
+                btn.innerHTML='<i class="fas fa-check-circle"></i> Published!';
+                btn.style.background='linear-gradient(135deg,#10b981,#059669)';
+                btn.style.color='#fff';
+                setTimeout(()=>window.location.href='admin_dashboard.html',1200);
+            }else{
+                const result=await response.json();
+                alert('Error: '+result.message);
+                resetBtn(btn);
+            }
+        }catch(error){
+            console.error('Submission failed:',error);
+            alert('Connection Error: Is your Flask backend running at port 5000?');
+            resetBtn(btn);
+        }
+    });
+
+    function resetBtn(btn){
+        btn.innerHTML='<i class="fas fa-upload"></i> Publish to Catalog';
+        btn.disabled=false;
+    }
+    </script>
+</body>
+</html>

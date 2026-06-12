@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | NPTEL Elite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold:      #c9a84c;
+            --gold-dim:  rgba(201,168,76,0.08);
+            --gold-glow: rgba(201,168,76,0.3);
+            --navy:      #001e4a;
+            --bg:        #020614;
+            --border:    rgba(201,168,76,0.14);
+            --text:      #e8e4d8;
+            --muted:     #4a5568;
+        }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative;
+        }
+
+        canvas#stars { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+        .blob { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; }
+        .blob-1 { width:700px;height:700px;top:-200px;left:-200px;background:rgba(201,168,76,0.05);animation:bm 25s ease-in-out infinite; }
+        .blob-2 { width:500px;height:500px;bottom:-100px;right:-100px;background:rgba(0,30,74,0.4);animation:bm 32s ease-in-out infinite reverse; }
+        @keyframes bm { 0%,100%{transform:translate(0,0)} 50%{transform:translate(50px,-60px)} }
+
+        .grid-bg {
+            position:fixed; inset:0; z-index:0; pointer-events:none;
+            background-image:
+                linear-gradient(rgba(201,168,76,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201,168,76,0.025) 1px, transparent 1px);
+            background-size:60px 60px;
+        }
+
+        /* ── Layout ── */
+        .scene {
+            position:relative; z-index:10;
+            display:grid;
+            grid-template-columns:1fr 460px 1fr;
+            align-items:center;
+            gap:0;
+            width:100%; max-width:1280px; padding:40px;
+        }
+
+        /* Left info panel */
+        .info-panel {
+            padding:40px;
+            animation:fadeLeft 0.9s ease forwards;
+        }
+        @keyframes fadeLeft { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:none} }
+
+        .admin-badge {
+            display:inline-flex; align-items:center; gap:10px;
+            background:var(--gold-dim); border:1px solid var(--border);
+            border-radius:40px; padding:8px 18px;
+            font-size:0.72rem; letter-spacing:2.5px; text-transform:uppercase;
+            color:var(--gold); margin-bottom:32px;
+        }
+        .info-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:clamp(2.5rem,4vw,3.8rem); font-weight:700;
+            line-height:1.1; margin-bottom:20px; color:#fff;
+        }
+        .info-title em { font-style:italic; color:var(--gold); }
+        .info-desc { font-size:0.9rem; color:var(--muted); line-height:1.8; max-width:340px; margin-bottom:40px; }
+
+        .info-stats { display:flex; flex-direction:column; gap:16px; }
+        .info-stat {
+            display:flex; align-items:center; gap:14px;
+            padding:14px 18px; border-radius:14px;
+            background:rgba(201,168,76,0.04); border:1px solid rgba(201,168,76,0.1);
+        }
+        .info-stat-icon {
+            width:38px; height:38px; border-radius:10px; flex-shrink:0;
+            background:rgba(201,168,76,0.1);
+            display:flex; align-items:center; justify-content:center;
+            color:var(--gold); font-size:0.85rem;
+        }
+        .info-stat-label { font-size:0.78rem; color:var(--muted); }
+        .info-stat-val { font-size:0.9rem; font-weight:600; color:var(--text); }
+
+        /* ── Login card ── */
+        .login-card {
+            background:rgba(6,10,24,0.97);
+            border:1px solid var(--border);
+            border-radius:28px; padding:50px 44px;
+            position:relative; overflow:hidden;
+            box-shadow:0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.06);
+            animation:fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+            transform-style:preserve-3d;
+        }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+
+        /* Gold top border accent */
+        .login-card::before {
+            content:''; position:absolute; top:0; left:10%; right:10%; height:1px;
+            background:linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        /* Subtle corner glow */
+        .login-card::after {
+            content:''; position:absolute; top:-60px; right:-60px;
+            width:200px; height:200px; border-radius:50%;
+            background:radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+            pointer-events:none;
+        }
+
+        .card-eyebrow {
+            font-size:0.65rem; letter-spacing:3px; text-transform:uppercase;
+            color:var(--gold); margin-bottom:10px;
+        }
+        .card-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:2rem; font-weight:700; color:#fff;
+            margin-bottom:6px; line-height:1.2;
+        }
+        .card-sub { font-size:0.82rem; color:var(--muted); margin-bottom:36px; }
+
+        .form-group { margin-bottom:20px; position:relative; }
+        .form-label {
+            display:block; font-size:0.7rem; font-weight:600;
+            letter-spacing:1.5px; text-transform:uppercase;
+            color:var(--muted); margin-bottom:10px;
+        }
+        .input-icon {
+            position:absolute; left:16px; bottom:16px;
+            color:rgba(201,168,76,0.4); font-size:0.8rem;
+            transition:color 0.2s; pointer-events:none;
+        }
+        .form-input {
+            width:100%; padding:14px 16px 14px 44px;
+            background:rgba(255,255,255,0.03);
+            border:1px solid rgba(201,168,76,0.12);
+            border-radius:14px; color:var(--text);
+            font-family:'DM Sans',sans-serif; font-size:0.9rem;
+            outline:none; transition:all 0.25s;
+        }
+        .form-input::placeholder { color:rgba(201,168,76,0.25); }
+        .form-input:focus {
+            border-color:rgba(201,168,76,0.45);
+            background:rgba(201,168,76,0.04);
+            box-shadow:0 0 0 3px rgba(201,168,76,0.07);
+        }
+        .form-input:focus ~ .input-icon { color:var(--gold); }
+
+        /* Error box */
+        .error-box {
+            display:none; margin-bottom:18px; padding:12px 16px;
+            border-radius:12px;
+            background:rgba(239,68,68,0.08);
+            border:1px solid rgba(239,68,68,0.25);
+            color:#fca5a5; font-size:0.8rem; line-height:1.5;
+        }
+        .error-box i { margin-right:8px; }
+
+        .btn-login {
+            width:100%; padding:15px;
+            background:linear-gradient(135deg, var(--navy), #003d82);
+            border:1px solid rgba(201,168,76,0.2);
+            border-radius:14px; color:#fff;
+            font-family:'DM Sans',sans-serif; font-weight:700;
+            font-size:0.88rem; letter-spacing:1.5px; text-transform:uppercase;
+            cursor:pointer; transition:all 0.25s; position:relative; overflow:hidden;
+        }
+        .btn-login::before {
+            content:''; position:absolute; inset:0;
+            background:linear-gradient(135deg, rgba(201,168,76,0.15), transparent);
+            opacity:0; transition:opacity 0.25s;
+        }
+        .btn-login:hover { transform:translateY(-2px); box-shadow:0 12px 36px rgba(0,61,130,0.4); }
+        .btn-login:hover::before { opacity:1; }
+        .btn-login:active { transform:translateY(0); }
+        .btn-login:disabled { opacity:0.7; cursor:not-allowed; transform:none; }
+        .btn-login.success { background:linear-gradient(135deg,#059669,#10b981); border-color:rgba(16,185,129,0.3); }
+
+        .hint-box {
+            margin-top:22px; padding:14px 16px; border-radius:12px;
+            background:rgba(201,168,76,0.04); border:1px solid rgba(201,168,76,0.1);
+            font-size:0.75rem; color:var(--muted); line-height:1.7;
+        }
+        .hint-box strong { color:rgba(201,168,76,0.7); }
+
+        .back-link {
+            display:block; text-align:center; margin-top:22px;
+            font-size:0.78rem; color:var(--muted); text-decoration:none;
+            transition:color 0.2s;
+        }
+        .back-link:hover { color:var(--gold); }
+
+        /* Right deco panel */
+        .deco-panel {
+            padding:40px;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            animation:fadeRight 0.9s ease forwards;
+        }
+        @keyframes fadeRight { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:none} }
+
+        .deco-orb {
+            width:180px; height:180px; border-radius:50%; position:relative;
+            background:radial-gradient(circle at 35% 35%, rgba(201,168,76,0.18), rgba(0,30,74,0.4) 70%);
+            border:1px solid rgba(201,168,76,0.15);
+            display:flex; align-items:center; justify-content:center;
+            box-shadow:0 0 80px rgba(201,168,76,0.08);
+            animation:orbPulse 4s ease-in-out infinite;
+            margin-bottom:32px;
+        }
+        @keyframes orbPulse {
+            0%,100% { box-shadow:0 0 80px rgba(201,168,76,0.08); }
+            50%      { box-shadow:0 0 120px rgba(201,168,76,0.15); }
+        }
+        .deco-orb i { font-size:3.5rem; color:var(--gold); opacity:0.8; }
+
+        .deco-ring {
+            position:absolute; inset:-20px; border-radius:50%;
+            border:1px dashed rgba(201,168,76,0.12);
+            animation:spin 18s linear infinite;
+        }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        .deco-label { font-size:0.65rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+        .deco-title {
+            font-family:'Cormorant Garamond',serif;
+            font-size:1.5rem; font-weight:700; color:#fff; text-align:center; margin-bottom:8px;
+        }
+        .deco-sub { font-size:0.78rem; color:var(--muted); text-align:center; max-width:200px; line-height:1.6; }
+
+        @media (max-width:900px) {
+            .scene { grid-template-columns:1fr; padding:20px; }
+            .info-panel, .deco-panel { display:none; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="stars"></canvas>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="grid-bg"></div>
+
+    <div class="scene">
+
+        <!-- Left info panel -->
+        <div class="info-panel">
+            <div class="admin-badge">
+                <i class="fas fa-shield-alt"></i> Admin Access
+            </div>
+            <h1 class="info-title">Executive<br><em>Control</em><br>Centre</h1>
+            <p class="info-desc">Manage students, courses, revenue and platform operations from one secure dashboard.</p>
+            <div class="info-stats">
+                <div class="info-stat">
+                    <div class="info-stat-icon"><i class="fas fa-users"></i></div>
+                    <div>
+                        <div class="info-stat-label">Manage</div>
+                        <div class="info-stat-val">Student Accounts & Enrollments</div>
+                    </div>
+                </div>
+                <div class="info-stat">
+                    <div class="info-stat-icon"><i class="fas fa-book-open"></i></div>
+                    <div>
+                        <div class="info-stat-label">Curate</div>
+                        <div class="info-stat-val">Course Catalog & Pricing</div>
+                    </div>
+                </div>
+                <div class="info-stat">
+                    <div class="info-stat-icon"><i class="fas fa-coins"></i></div>
+                    <div>
+                        <div class="info-stat-label">Track</div>
+                        <div class="info-stat-val">Revenue & Platform Analytics</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Centre login card -->
+        <div class="login-card" id="loginCard">
+            <div class="card-eyebrow">Secure Portal</div>
+            <h2 class="card-title">Admin Sign In</h2>
+            <p class="card-sub">Enter your credentials to access the management console.</p>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="admin-email" class="form-input"
+                    placeholder="admin@nptel.in" autocomplete="email">
+                <i class="fas fa-envelope input-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="admin-password" class="form-input"
+                    placeholder="••••••••" autocomplete="current-password">
+                <i class="fas fa-lock input-icon"></i>
+            </div>
+
+            <div class="error-box" id="error-box">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="error-msg">Invalid credentials.</span>
+            </div>
+
+            <button class="btn-login" id="login-btn" onclick="doAdminLogin()">
+                <i class="fas fa-lock" style="margin-right:8px;"></i>ACCESS DASHBOARD
+            </button>
+
+            <div class="hint-box">
+                <strong>Default credentials:</strong><br>
+                Email: admin@nptel.in &nbsp;·&nbsp; Password: admin123
+            </div>
+
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left" style="margin-right:6px;"></i>Back to Homepage
+            </a>
+        </div>
+
+        <!-- Right deco panel -->
+        <div class="deco-panel">
+            <div class="deco-orb">
+                <div class="deco-ring"></div>
+                <i class="fas fa-crown"></i>
+            </div>
+            <div class="deco-label">NPTEL Elite</div>
+            <div class="deco-title">Admin Portal</div>
+            <div class="deco-sub">Secure executive access to your learning platform.</div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ── Starfield canvas ── */
+        (function() {
+            const c = document.getElementById('stars');
+            const ctx = c.getContext('2d');
+            let stars = [];
+            function resize() { c.width = innerWidth; c.height = innerHeight; }
+            resize(); window.addEventListener('resize', resize);
+            for (let i = 0; i < 160; i++) {
+                stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2, o: Math.random() * 0.5 + 0.1, s: Math.random() * 0.003 + 0.001 });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, c.width, c.height);
+                stars.forEach(s => {
+                    s.o += s.s; if (s.o > 0.6 || s.o < 0.1) s.s *= -1;
+                    ctx.beginPath();
+                    ctx.arc(s.x * c.width, s.y * c.height, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(201,168,76,${s.o})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        /* ── 3D tilt on card ── */
+        const card = document.getElementById('loginCard');
+        document.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top  + rect.height / 2;
+            const dx = (e.clientX - cx) / (window.innerWidth  / 2);
+            const dy = (e.clientY - cy) / (window.innerHeight / 2);
+            card.style.transform = `rotateY(${dx * 4}deg) rotateX(${-dy * 3}deg)`;
+        });
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+            card.style.transition = 'transform 0.8s ease';
+        });
+        document.addEventListener('mouseenter', () => {
+            card.style.transition = 'transform 0.1s ease';
+        });
+
+        /* ── Enter key support ── */
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') doAdminLogin();
+        });
+
+        /* ── Admin login ── */
+        async function doAdminLogin() {
+            const email    = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value;
+            const btn      = document.getElementById('login-btn');
+            const errBox   = document.getElementById('error-box');
+            const errMsg   = document.getElementById('error-msg');
+
+            /* Reset */
+            errBox.style.display = 'none';
+
+            if (!email || !password) {
+                errMsg.textContent   = 'Please enter your email and password.';
+                errBox.style.display = 'block';
+                return;
+            }
+
+            /* Loading */
+            btn.innerHTML  = '<i class="fas fa-circle-notch fa-spin" style="margin-right:8px;"></i>AUTHENTICATING…';
+            btn.disabled   = true;
+
+            try {
+                const res  = await fetch('http://127.0.0.1:5000/api/admin-login', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.status === 'success') {
+                    localStorage.setItem('admin_logged_in', 'true');
+                    localStorage.setItem('role', 'admin');
+                    btn.classList.add('success');
+                    btn.innerHTML = '<i class="fas fa-check" style="margin-right:8px;"></i>ACCESS GRANTED';
+                    setTimeout(() => window.location.href = 'admin_dashboard.html', 800);
+                } else {
+                    errMsg.textContent   = data.message || 'Access Denied. Check your credentials.';
+                    errBox.style.display = 'block';
+                    btn.innerHTML  = '<i class="fas fa-lock" style="margin-right:8px;"></i>ACCESS DASHBOARD';
+                    btn.disabled   = false;
+                }
+            } catch (err) {
+                errMsg.textContent   = 'Cannot connect to server. Make sure app.py is running on port 5000.';
+                errBox.style.display = 'block';
+                btn.innerHTML  = '<i class="fas fa-lock" style="margin-right:8px;"></i>ACCESS DASHBOARD';
+                btn.disabled   = false;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coupon Codes — NPTEL Admin</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c9a84c;--gold-bright:#f0cc6a;--gold-dim:rgba(201,168,76,.1);--bg:#03060f;--surface:rgba(8,14,30,.96);--text:#eef2ff;--muted:#4a5a7a;--border:rgba(255,255,255,.06);--success:#10b981;--danger:#ef4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+nav{background:rgba(5,9,22,.98);border-bottom:1px solid rgba(201,168,76,.12);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-brand{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:1.3rem;letter-spacing:2px;}
+.nav-links a{color:rgba(255,255,255,.6);text-decoration:none;margin-left:20px;font-size:.85rem;transition:.2s;}
+.nav-links a:hover{color:var(--gold-bright);}
+.page{max-width:1000px;margin:0 auto;padding:36px 24px;}
+h1{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold-bright);margin-bottom:6px;}
+.subtitle{color:var(--muted);font-size:.88rem;margin-bottom:30px;}
+/* CREATE FORM */
+.create-card{background:var(--surface);border:1px solid rgba(201,168,76,.12);border-radius:20px;padding:28px;margin-bottom:28px;}
+.create-card h3{font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+.field label{display:block;font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:7px;}
+.field input{width:100%;padding:11px 13px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;transition:.2s;}
+.field input:focus{border-color:rgba(201,168,76,.45);background:rgba(201,168,76,.03);}
+.btn-create{padding:11px 28px;background:linear-gradient(135deg,var(--gold),#a87826);color:#050810;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:.2s;letter-spacing:.5px;}
+.btn-create:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,.3);}
+.msg{font-size:.82rem;padding:8px 14px;border-radius:8px;display:inline-block;margin-left:12px;}
+.msg.ok{background:rgba(16,185,129,.1);color:#10b981;border:1px solid rgba(16,185,129,.2);}
+.msg.err{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2);}
+/* TABLE */
+.table-card{background:var(--surface);border:1px solid rgba(201,168,76,.1);border-radius:20px;overflow:hidden;}
+.table-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-header h3{font-size:.95rem;font-weight:700;color:var(--text);}
+table{width:100%;border-collapse:collapse;}
+th{padding:12px 20px;text-align:left;font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);background:rgba(255,255,255,.02);border-bottom:1px solid var(--border);}
+td{padding:14px 20px;font-size:.85rem;color:var(--text);border-bottom:1px solid rgba(255,255,255,.03);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(201,168,76,.03);}
+.code-pill{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:3px 10px;font-family:monospace;font-size:.82rem;color:var(--gold);letter-spacing:2px;font-weight:700;}
+.badge-active{background:rgba(16,185,129,.1);color:#10b981;border:1px solid rgba(16,185,129,.2);border-radius:20px;padding:3px 10px;font-size:.7rem;font-weight:700;}
+.badge-inactive{background:rgba(239,68,68,.08);color:#ef4444;border:1px solid rgba(239,68,68,.18);border-radius:20px;padding:3px 10px;font-size:.7rem;font-weight:700;}
+.action-btn{padding:5px 12px;border-radius:7px;border:none;font-family:inherit;font-size:.75rem;font-weight:600;cursor:pointer;transition:.2s;margin-right:4px;}
+.btn-toggle{background:rgba(99,102,241,.1);color:#818cf8;border:1px solid rgba(99,102,241,.2);}
+.btn-toggle:hover{background:rgba(99,102,241,.2);}
+.btn-del{background:rgba(239,68,68,.08);color:#ef4444;border:1px solid rgba(239,68,68,.18);}
+.btn-del:hover{background:rgba(239,68,68,.15);}
+.empty{padding:48px;text-align:center;color:var(--muted);font-size:.88rem;}
+</style>
+</head>
+<body>
+<script>if(localStorage.getItem('admin_logged_in')!=='true'){window.location.replace('index.html');}</script>
+<nav>
+  <div class="nav-brand">🎓 NPTEL Admin — Coupon Codes</div>
+  <div class="nav-links">
+    <a href="admin_dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    <a href="#" onclick="localStorage.clear();window.location.href='index.html'">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+  <h1>🏷️ Coupon Code Manager</h1>
+  <p class="subtitle">Create and manage discount codes for student enrollments.</p>
+
+  <div class="create-card">
+    <h3><i class="fas fa-plus-circle"></i> Create New Coupon</h3>
+    <div class="form-grid">
+      <div class="field"><label>Coupon Code</label><input type="text" id="inp-code" placeholder="e.g. SAVE20" style="text-transform:uppercase;letter-spacing:2px;"></div>
+      <div class="field"><label>Discount %</label><input type="number" id="inp-pct" value="10" min="1" max="100" placeholder="10"></div>
+      <div class="field"><label>Max Uses</label><input type="number" id="inp-uses" value="100" min="1" placeholder="100"></div>
+      <div class="field"><label>Valid Until</label><input type="date" id="inp-until"></div>
+    </div>
+    <button class="btn-create" onclick="createCoupon()"><i class="fas fa-plus"></i> &nbsp;Create Coupon</button>
+    <span class="msg" id="createMsg" style="display:none;"></span>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h3>All Coupon Codes</h3>
+      <span style="font-size:.78rem;color:var(--muted);" id="couponCount">—</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Discount</th><th>Used / Max</th><th>Valid Until</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="couponTable"><tr><td colspan="6" class="empty"><i class="fas fa-circle-notch fa-spin"></i> Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:5000/api';
+
+async function loadCoupons() {
+  const r = await fetch(`${API}/admin/coupons`);
+  const list = await r.json();
+  document.getElementById('couponCount').textContent = `${list.length} total`;
+  const tb = document.getElementById('couponTable');
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty">No coupons yet. Create your first one above!</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(c => `<tr>
+    <td><span class="code-pill">${c.code}</span></td>
+    <td style="color:var(--gold);font-weight:700;">${c.discount_pct}%</td>
+    <td>${c.used_count} / ${c.max_uses}</td>
+    <td style="color:var(--muted);">${c.valid_until || '—'}</td>
+    <td><span class="${c.is_active?'badge-active':'badge-inactive'}">${c.is_active?'Active':'Inactive'}</span></td>
+    <td>
+      <button class="action-btn btn-toggle" onclick="toggleCoupon(${c.id}, ${!c.is_active})">${c.is_active?'Deactivate':'Activate'}</button>
+      <button class="action-btn btn-del" onclick="deleteCoupon(${c.id})"><i class="fas fa-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+
+async function createCoupon() {
+  const code  = document.getElementById('inp-code').value.trim().toUpperCase();
+  const pct   = parseInt(document.getElementById('inp-pct').value);
+  const uses  = parseInt(document.getElementById('inp-uses').value);
+  const until = document.getElementById('inp-until').value;
+  const msg   = document.getElementById('createMsg');
+  
+  if (!code)        { showMsg('err','Enter a coupon code'); return; }
+  if (!/^[A-Z0-9]+$/.test(code)) { showMsg('err','Code can only have letters and numbers'); return; }
+  if (pct<1||pct>100) { showMsg('err','Discount must be 1–100%'); return; }
+
+  const r = await fetch(`${API}/admin/coupons`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({code, discount_pct:pct, max_uses:uses, valid_until:until})
+  });
+  const d = await r.json();
+  if (r.ok) {
+    showMsg('ok','✅ Coupon created!');
+    document.getElementById('inp-code').value = '';
+    loadCoupons();
+  } else {
+    showMsg('err','❌ ' + (d.message||'Failed'));
+  }
+}
+
+async function toggleCoupon(id, newState) {
+  await fetch(`${API}/admin/coupons/${id}`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({is_active: newState})
+  });
+  loadCoupons();
+}
+
+async function deleteCoupon(id) {
+  if (!confirm('Delete this coupon? This cannot be undone.')) return;
+  await fetch(`${API}/admin/coupons/${id}`, {method:'DELETE'});
+  loadCoupons();
+}
+
+function showMsg(cls, text) {
+  const el = document.getElementById('createMsg');
+  el.textContent = text; el.className = `msg ${cls}`; el.style.display='inline-block';
+  setTimeout(() => el.style.display='none', 3000);
+}
+
+loadCoupons();
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Portal | NPTEL Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --emerald:      #00c896;
+            --emerald-dim:  rgba(0,200,150,0.08);
+            --emerald-glow: rgba(0,200,150,0.3);
+            --teal:         #0891b2;
+            --bg:           #020c10;
+            --surface:      rgba(5,20,28,0.95);
+            --border:       rgba(0,200,150,0.12);
+            --text:         #e0f7f2;
+            --muted:        #3a7a6a;
+        }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        canvas#stars { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+        .blob { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; }
+        .blob-1 { width:700px; height:700px; top:-200px; left:-200px; background:rgba(0,200,150,0.06); animation:bm 25s ease-in-out infinite; }
+        .blob-2 { width:500px; height:500px; bottom:-100px; right:-100px; background:rgba(8,145,178,0.07); animation:bm 32s ease-in-out infinite reverse; }
+        @keyframes bm { 0%,100%{transform:translate(0,0)} 50%{transform:translate(50px,-60px)} }
+
+        /* Grid lines */
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,200,150,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,200,150,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ── Layout ── */
+        .scene {
+            position: relative; z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 480px 1fr;
+            align-items: center;
+            gap: 0;
+            width: 100%;
+            max-width: 1300px;
+            padding: 40px;
+        }
+
+        /* Left info panel */
+        .info-panel {
+            padding: 40px;
+            animation: fadeLeft 0.9s ease forwards;
+        }
+        @keyframes fadeLeft { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:none} }
+
+        .faculty-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: var(--emerald-dim); border: 1px solid var(--border);
+            border-radius: 40px; padding: 8px 18px;
+            font-size: 0.72rem; letter-spacing: 2.5px; text-transform: uppercase;
+            color: var(--emerald); margin-bottom: 32px;
+        }
+        .faculty-badge i { font-size: 0.7rem; }
+
+        .info-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.4rem; line-height: 1.1;
+            font-weight: 600; color: var(--text);
+            margin-bottom: 20px;
+        }
+        .info-title em { font-style: italic; color: var(--emerald); }
+
+        .info-desc {
+            font-size: 0.92rem; color: var(--muted);
+            line-height: 1.8; margin-bottom: 40px; max-width: 340px;
+        }
+
+        .feature-list { display: flex; flex-direction: column; gap: 14px; }
+        .feature-item {
+            display: flex; align-items: center; gap: 14px;
+            font-size: 0.85rem; color: rgba(224,247,242,0.6);
+        }
+        .feature-icon {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: var(--emerald-dim); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--emerald); font-size: 0.75rem; flex-shrink: 0;
+        }
+
+        /* ── Card ── */
+        .card-wrap {
+            perspective: 1200px;
+            animation: fadeUp 0.8s ease 0.2s both;
+        }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:none} }
+
+        .login-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 50px 44px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,200,150,0.05);
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        /* Top emerald line */
+        .login-card::before {
+            content:''; position:absolute; top:0; left:15%; right:15%; height:1px;
+            background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+        }
+
+        /* Glow corner */
+        .login-card::after {
+            content:''; position:absolute; top:-80px; right:-80px;
+            width:250px; height:250px; border-radius:50%;
+            background: radial-gradient(circle, rgba(0,200,150,0.08), transparent 70%);
+            pointer-events:none;
+        }
+
+        .card-header { text-align: center; margin-bottom: 38px; }
+        .card-logo {
+            width: 62px; height: 62px; border-radius: 18px; margin: 0 auto 18px;
+            background: linear-gradient(135deg, #00c896, #0891b2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: #fff;
+            box-shadow: 0 12px 30px rgba(0,200,150,0.35);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%,100%{box-shadow:0 12px 30px rgba(0,200,150,0.35);}
+            50%{box-shadow:0 12px 50px rgba(0,200,150,0.6);}
+        }
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem; font-weight: 700; color: var(--text);
+            margin-bottom: 6px;
+        }
+        .card-sub { font-size: 0.78rem; color: var(--muted); letter-spacing: 1px; }
+
+        /* Form */
+        .form-group { margin-bottom: 22px; }
+        .form-label {
+            display: block; font-size: 0.7rem; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+        }
+        .input-wrap { position: relative; }
+        .input-icon {
+            position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+            color: var(--muted); font-size: 0.85rem; transition: color 0.3s;
+        }
+        .form-input {
+            width: 100%; padding: 16px 16px 16px 44px;
+            background: rgba(0,200,150,0.04);
+            border: 1px solid rgba(0,200,150,0.12);
+            border-radius: 14px; color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: 0.92rem;
+            outline: none; transition: all 0.3s;
+        }
+        .form-input::placeholder { color: rgba(58,122,106,0.6); }
+        .form-input:focus {
+            border-color: var(--emerald);
+            background: rgba(0,200,150,0.07);
+            box-shadow: 0 0 0 3px rgba(0,200,150,0.1);
+        }
+        .form-input:focus ~ .input-icon { color: var(--emerald); }
+        .input-wrap:focus-within .input-icon { color: var(--emerald); }
+
+        .btn-login {
+            width: 100%; padding: 17px;
+            background: linear-gradient(135deg, #00c896, #0891b2);
+            border: none; border-radius: 14px;
+            color: #fff; font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem; font-weight: 600; letter-spacing: 1px;
+            cursor: pointer; margin-top: 10px;
+            box-shadow: 0 8px 24px rgba(0,200,150,0.25);
+            transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .btn-login::before {
+            content:''; position:absolute; inset:0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(0,200,150,0.4); }
+        .btn-login:hover::before { opacity: 1; }
+        .btn-login:active { transform: translateY(0); }
+
+        .demo-hint {
+            margin-top: 24px; padding: 16px;
+            background: rgba(0,200,150,0.04);
+            border: 1px dashed rgba(0,200,150,0.15);
+            border-radius: 12px; text-align: center;
+        }
+        .demo-hint p { font-size: 0.72rem; color: var(--muted); line-height: 1.9; }
+        .demo-hint strong { color: var(--emerald); font-weight: 600; }
+
+        .back-link {
+            display: block; text-align: center; margin-top: 20px;
+            font-size: 0.78rem; color: var(--muted); text-decoration: none;
+            transition: color 0.3s;
+        }
+        .back-link:hover { color: var(--emerald); }
+
+        .error-msg {
+            background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+            font-size: 0.82rem; color: #f87171; text-align: center; display: none;
+        }
+
+        /* Right decoration */
+        .deco-panel {
+            display: flex; flex-direction: column; align-items: flex-end; gap: 20px;
+            padding: 40px; animation: fadeRight 0.9s ease 0.1s both;
+        }
+        @keyframes fadeRight { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:none} }
+
+        .deco-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 18px; padding: 20px 24px; width: 220px;
+            position: relative; overflow: hidden;
+        }
+        .deco-card::before {
+            content:''; position:absolute; top:0; left:0; right:0; height:1px;
+            background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+        }
+        .deco-label { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+        .deco-value { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: var(--emerald); }
+        .deco-sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+        @media(max-width:900px) {
+            .scene { grid-template-columns: 1fr; }
+            .info-panel, .deco-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="stars"></canvas>
+    <div class="grid-bg"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="scene">
+        <div class="info-panel">
+            <div class="faculty-badge"><i class="fas fa-chalkboard-teacher"></i> Faculty Portal</div>
+            <h1 class="info-title">Empower Your<br><em>Academic</em> Journey</h1>
+            <p class="info-desc">Manage courses, review student assignments, track progress, and add enriching content — all from one unified faculty workspace.</p>
+            <div class="feature-list">
+                <div class="feature-item"><div class="feature-icon"><i class="fas fa-book-open"></i></div> Manage & expand course content</div>
+                <div class="feature-item"><div class="feature-icon"><i class="fas fa-tasks"></i></div> Review & validate student assignments</div>
+                <div class="feature-item"><div class="feature-icon"><i class="fas fa-chart-line"></i></div> Track student progress & analytics</div>
+                <div class="feature-item"><div class="feature-icon"><i class="fas fa-video"></i></div> Add class sessions & materials</div>
+            </div>
+        </div>
+
+        <div class="card-wrap" id="cardWrap">
+            <div class="login-card" id="loginCard">
+                <div class="card-header">
+                    <div class="card-logo"><i class="fas fa-graduation-cap"></i></div>
+                    <h2 class="card-title">Faculty Access</h2>
+                    <p class="card-sub">NPTEL PREMIUM · INSTRUCTOR PORTAL</p>
+                </div>
+
+                <div class="error-msg" id="errorMsg"><i class="fas fa-exclamation-circle"></i> <span id="errorText"></span></div>
+
+                <form onsubmit="handleFacultyLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Faculty Email</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" id="email" class="form-input" placeholder="faculty@nptel.in" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> &nbsp;Access Faculty Portal
+                    </button>
+                </form>
+
+                <div class="demo-hint">
+                    <p>
+                        <strong>Demo Credentials</strong><br>
+                        <strong>Dr. Sarah Chen</strong> — sarah.chen@nptel.in / faculty@123<br>
+                        <strong>Prof. Julian Vane</strong> — julian.vane@nptel.in / faculty@123<br>
+                        <strong>Prof. Raghunathan</strong> — raghunathan@nptel.in / faculty@123
+                    </p>
+                </div>
+
+                <a href="login.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Student Login</a>
+            </div>
+        </div>
+
+        <div class="deco-panel">
+            <div class="deco-card">
+                <div class="deco-label">Active Courses</div>
+                <div class="deco-value">4</div>
+                <div class="deco-sub">Across all departments</div>
+            </div>
+            <div class="deco-card">
+                <div class="deco-label">Total Students</div>
+                <div class="deco-value" id="decoStudents">—</div>
+                <div class="deco-sub">Enrolled this semester</div>
+            </div>
+            <div class="deco-card">
+                <div class="deco-label">Platform</div>
+                <div class="deco-value" style="font-size:1.3rem;">NPTEL</div>
+                <div class="deco-sub">Premium Learning Ecosystem</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* Stars */
+    (function(){
+        const c=document.getElementById('stars'),ctx=c.getContext('2d');
+        let s=[];
+        function r(){c.width=innerWidth;c.height=innerHeight;}
+        r(); window.addEventListener('resize',r);
+        for(let i=0;i<140;i++) s.push({x:Math.random(),y:Math.random(),r:Math.random()*0.9+0.2,a:Math.random(),da:(Math.random()-.5)*.004,col:Math.random()>.8?'#00c896':'#fff'});
+        (function draw(){
+            ctx.clearRect(0,0,c.width,c.height);
+            s.forEach(p=>{
+                p.a=Math.max(.05,Math.min(.75,p.a+p.da));
+                if(p.a<=.05||p.a>=.75) p.da*=-1;
+                ctx.beginPath(); ctx.arc(p.x*c.width,p.y*c.height,p.r,0,Math.PI*2);
+                ctx.fillStyle=p.col; ctx.globalAlpha=p.a; ctx.fill();
+            });
+            ctx.globalAlpha=1; requestAnimationFrame(draw);
+        })();
+    })();
+
+    /* 3D tilt card */
+    const card = document.getElementById('loginCard');
+    const wrap = document.getElementById('cardWrap');
+    wrap.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = ((e.clientX-r.left)/r.width  - 0.5)*2;
+        const y = ((e.clientY-r.top) /r.height - 0.5)*2;
+        card.style.transform = `rotateX(${-y*6}deg) rotateY(${x*6}deg) translateZ(10px)`;
+        card.style.boxShadow = `${-x*20}px ${-y*14}px 60px rgba(0,0,0,0.5), 0 0 40px rgba(0,200,150,${Math.abs(x)*0.15})`;
+    });
+    wrap.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+        card.style.boxShadow = '';
+    });
+
+    /* Faculty Login */
+    const FACULTY_ACCOUNTS = [
+        { email: 'sarah.chen@nptel.in',    password: 'faculty@123', name: 'Dr. Sarah Chen',       id: '1' },
+        { email: 'julian.vane@nptel.in',   password: 'faculty@123', name: 'Prof. Julian Vane',    id: '2' },
+        { email: 'raghunathan@nptel.in',   password: 'faculty@123', name: 'Prof. Raghunathan',    id: '3' },
+        { email: 'debasis@nptel.in',       password: 'faculty@123', name: 'Prof. Debasis Samanta',id: '4' },
+        { email: 'aradhna@nptel.in',       password: 'faculty@123', name: 'Dr. Aradhna Malik',    id: '5' },
+    ];
+
+    async function handleFacultyLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('email').value.trim().toLowerCase();
+        const password = document.getElementById('password').value;
+        const btn = document.getElementById('loginBtn');
+        const errDiv = document.getElementById('errorMsg');
+        const errText = document.getElementById('errorText');
+
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Authenticating...';
+        btn.disabled = true;
+        errDiv.style.display = 'none';
+
+        try {
+            // First try the API
+            const res = await fetch('http://127.0.0.1:5000/api/faculty-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            
+            if (res.ok) {
+                localStorage.setItem('faculty_id', data.faculty_id);
+                localStorage.setItem('faculty_name', data.name);
+                localStorage.setItem('faculty_email', email);
+                window.location.href = 'faculty_dashboard.html';
+                return;
+            }
+        } catch(err) {
+            console.warn("Backend not reachable. Falling back to local accounts.");
+        }
+
+        // Fallback to local hardcoded accounts
+        const faculty = FACULTY_ACCOUNTS.find(f => f.email === email && f.password === password);
+
+        if (faculty) {
+            localStorage.setItem('faculty_id', faculty.id);
+            localStorage.setItem('faculty_name', faculty.name);
+            localStorage.setItem('faculty_email', faculty.email);
+            window.location.href = 'faculty_dashboard.html';
+        } else {
+            errText.textContent = 'Invalid email or password. Please check the demo credentials below.';
+            errDiv.style.display = 'block';
+            
+            // Fix: Reset the button properly
+            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> &nbsp;Access Faculty Portal';
+            btn.disabled = false;
+        }
+    }
+    </script>
+</body>
+</html>
